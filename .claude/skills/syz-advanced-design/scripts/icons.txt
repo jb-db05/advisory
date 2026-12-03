@@ -1,0 +1,95 @@
+# One Material Symbols Rounded name per line (https://fonts.google.com/icons, style Rounded, Fill on).
+# Money and markets
+savings
+payments
+euro
+attach_money
+currency_franc
+currency_exchange
+account_balance
+account_balance_wallet
+request_quote
+receipt_long
+sell
+percent
+calculate
+balance
+# Charts and analysis
+show_chart
+stacked_line_chart
+candlestick_chart
+bar_chart
+pie_chart
+donut_large
+monitoring
+analytics
+query_stats
+trending_up
+trending_down
+trending_flat
+north_east
+south_east
+compare_arrows
+swap_horiz
+# Time
+calendar_month
+event_repeat
+schedule
+timer
+hourglass_top
+autorenew
+# Protection and risk
+shield
+verified_user
+security
+lock
+key
+policy
+health_and_safety
+warning
+gavel
+contract
+# Ideas and outcomes
+target
+lightbulb
+psychology
+rocket_launch
+flag
+star
+diamond
+workspace_premium
+check_circle
+cancel
+info
+help
+speed
+tune
+filter_alt
+layers
+search
+notifications
+# Sectors and themes
+public
+factory
+bolt
+eco
+oil_barrel
+water_drop
+memory
+smartphone
+sports_esports
+medical_services
+home
+apartment
+shopping_bag
+local_shipping
+flight
+school
+# People and contact
+groups
+person
+handshake
+description
+mail
+call
+location_on
