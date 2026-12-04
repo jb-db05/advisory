@@ -131,7 +131,7 @@ km = new_slide("Two months in: capital dipped with markets, the income kept comi
 text(km, 0.73, 1.95, 10.28, 0.5, [("A short period for a long-term income portfolio: the dip comes from equity markets, the coupons do not depend on them.", {"size": 14, "color": MUTED})])
 cards = [
     ("-2.1%", RED, "Capital, 1 Oct - 30 Nov", "Time-weighted return of each portfolio, vs. -3.9% for the S&P 500 and -8.8% for the Nasdaq. Equities -1.8 pts, bonds +0.5 pts. Unrealised: nothing was sold."),
-    ("USD 172k", GREEN, "Contractual income per year", "Coupons and interest due on bonds, structured products and the fiduciary deposit across both accounts (about USD 14.4k a month), before equity and fund dividends."),
+    ("USD 200k", GREEN, "Next semi-annual distribution", "M. 125k, Mme 75k: already covered by cash and the fiduciary deposit (USD 0.49m). Coupons alone bring USD 172k a year towards the USD 400k annual objective."),
     ("6.1-6.2%", NAVY, "Bond yield to maturity", "With a 2.7-year duration, well inside the 4-year limit. Equities are underweight technology and were bought in stages, partly at lower prices."),
 ]
 for i, (big, col, lab, body) in enumerate(cards):
@@ -177,7 +177,7 @@ bullet_rows(bw, 0.73, 5.65, 10.28, [
 ], gap=1.0)
 
 # Income
-inc = new_slide("Income: coupons keep coming whatever prices do", "Contractual income per year, USD (bond coupons, structured-product coupons, fiduciary interest)")
+inc = new_slide("Income: coupons already fund close to half of the distribution", "Contractual income per year, USD (bond coupons, structured-product coupons, fiduciary interest)")
 cd = CategoryChartData(); cd.categories = ["M.", "Mme", "Household"]
 cd.add_series("Direct bonds", (54334, 36361, 90695))
 cd.add_series("Structured products", (41964, 29052, 71016))
@@ -191,18 +191,17 @@ for ser, col in zip(ch.series, [SLATE, AMBER, TEAL]):
 ch.plots[0].gap_width = 70
 va = ch.value_axis; va.has_major_gridlines = True; va.major_gridlines.format.line.color.rgb = RGBColor(0xE5, 0xE7, 0xEB)
 va.tick_labels.number_format = '#,##0'; va.tick_labels.number_format_is_linked = False; va.format.line.fill.background()
-callout(inc, 6.6, 2.5, 4.41, 2.35, PLACE)
-text(inc, 6.85, 2.65, 4.0, 2.15, [label("Income vs. payments"),
-     [("Income due: USD 14.4k a month", {"size": 13, "bold": True, "space": 4})],
-     [("(M. 8.6k, Mme 5.8k)", {"size": 11.5, "color": MUTED, "space": 6})],
-     [("No withdrawals in either account over the period: the income received has stayed in the accounts.", {"size": 11.5, "space": 6})],
-     [("Planned payments to you: USD [to confirm] a month", {"size": 12, "bold": True, "color": RED})]])
+callout(inc, 6.6, 2.5, 4.41, 2.35)
+text(inc, 6.85, 2.65, 4.0, 2.15, [label("Income vs. distribution objective"),
+     [("Coupons cover 41% (M.) and 46% (Mme) of the net distribution", {"size": 13, "bold": True, "space": 6})],
+     [("USD 172k a year vs. USD 400k objective. The balance comes from dividends and the total return of the portfolio.", {"size": 11.5, "color": MUTED, "space": 6})],
+     [("No withdrawals over Oct - Nov: income received has stayed in the accounts.", {"size": 11.5})]])
 bullet_rows(inc, 6.6, 5.05, 4.41, [
     ("Contractual", "The November sell-off did not reduce a single coupon."),
     ("On top", "Dividends from the distributing equity funds are not in the chart."),
     ("Conditional", "Structured-product coupons need their underlying stocks above barrier levels; all four are within 3.4% of issue price."),
 ], gap=0.82, body=11)
-notes(inc, "Fill the planned-payments line. Both performance reports show no deposits and no withdrawals between 1.10 and 30.11.2026. Structured-product coupons assume coupons are paid (check term sheets for barriers).")
+notes(inc, "Both performance reports show no deposits and no withdrawals between 1.10 and 30.11.2026. Structured-product coupons assume coupons are paid (check term sheets for barriers).")
 
 # Guidelines check
 gl = new_slide("Your portfolio sits within its guidelines", "Actual allocation vs. the ranges of the Balanced USD mandate")
@@ -219,6 +218,30 @@ text(gl, 7.3, 2.73, 3.55, 2.95, [label("Balance of capital and income"),
      [("Half of the portfolio is in income assets: bonds, structured products and deposits.", {"size": 12, "color": NAVY, "space": 6})],
      [("The other half, in equities, is the growth engine that protects the capital against inflation over the years.", {"size": 12, "color": MUTED})]])
 text(gl, 0.73, 6.1, 10.28, 0.6, [("Other investments = the four structured products (autocallables on equity baskets). Figures from the M. and Mme performance reports as of 30.11.2026.", {"size": 10, "italic": True, "color": MUTED})])
+
+# Distribution objective
+dist = new_slide("Your distribution objective: USD 400'000 a year, paid every six months", "Net cash distribution agreed per account")
+rows = [["USD", "M.", "Mme", "Total"],
+        ["Reference capital", "7'000'000", "4'500'000", "11'500'000"],
+        ["Net annual distribution", "250'000", "150'000", "400'000"],
+        [("Semi-annual payment", {"bold": True}), ("125'000", {"bold": True}), ("75'000", {"bold": True}), ("200'000", {"bold": True})],
+        ["Target net yield", "3.57%", "3.33%", "3.48%"],
+        ["Target gross yield", "4.57%", "4.33%", "4.48%"]]
+table(dist, 0.73, 2.55, 6.4, [2.5, 1.3, 1.3, 1.3], rows, size=12, rowh=0.45)
+text(dist, 0.73, 5.35, 6.4, 0.5, [("On the value at 30.11.2026 the distribution represents 3.84% (M.) and 3.43% (Mme), as values are below the reference capital.", {"size": 10, "italic": True, "color": MUTED})])
+callout(dist, 7.45, 2.55, 3.56, 3.25)
+text(dist, 7.7, 2.72, 3.15, 3.0, [label("Next payment already covered"),
+     [("Cash and fiduciary deposit", {"size": 13, "bold": True, "space": 4})],
+     [("M.: USD 296k for a USD 125k payment", {"size": 12, "space": 2})],
+     [("Mme: USD 193k for a USD 75k payment", {"size": 12, "space": 8})],
+     [("The first semi-annual distribution can be paid without selling any investment.", {"size": 11.5, "color": MUTED})]])
+card(dist, 0.73, 6.05, 5.0, 1.15)
+text(dist, 0.95, 6.22, 4.6, 1.25, [label("Funded by coupons"),
+     [("About USD 51k (M.) and 35k (Mme) of contractual coupons per half-year: 41% and 46% of each payment.", {"size": 11.5, "color": MUTED})]])
+card(dist, 6.01, 6.05, 5.0, 1.15)
+text(dist, 6.23, 6.22, 4.6, 1.25, [label("Funded by total return"),
+     [("The balance comes from dividends and portfolio growth: the gross target (4.48%) is set one point above the net distribution.", {"size": 11.5, "color": MUTED})]])
+notes(dist, "Distribution figures as agreed with the client (reference capital USD 7.0m / 4.5m). Coupons per half-year = half of the annual contractual income from the custody export; equity and fund dividends not included. Payment dates to be added if needed.")
 
 # Scenarios
 sc = new_slide("2027 outlook: \"Moderation\" is our base case", "Syz Macro Clock: four scenarios for 2027 and their probabilities")
@@ -258,7 +281,7 @@ for i, (h, b, p) in enumerate(themes):
 # Conclusion
 cl = new_slide("Conclusion: staying the course")
 items = [("1", "Capital", "-2.1% in two months, explained by the equity correction and about half the S&P 500's fall (-3.9%). Unrealised, and positioned for the recovery."),
-         ("2", "Income", "USD 172k a year of contractual income across both accounts, plus dividends, independent of market prices."),
+         ("2", "Income", "Next semi-annual distribution (USD 200k) covered by liquidity; coupons alone fund close to half of the USD 400k annual objective."),
          ("3", "Positioning", "Within guidelines and aligned with our 2027 house view. No switches proposed.")]
 for i, (n, h, b) in enumerate(items):
     y = 2.15 + i * 1.6
@@ -268,7 +291,7 @@ for i, (n, h, b) in enumerate(items):
 card(cl, 6.8, 2.15, 4.21, 3.9)
 text(cl, 7.02, 2.38, 3.8, 4.2, [label("What we keep monitoring"),
      [("Structured-product barriers (the GS / UBS / MS basket is furthest below issue, -3.4%)", {"size": 11.5, "space": 8})],
-     [("Liquidity buffer vs. upcoming payments", {"size": 11.5, "space": 8})],
+     [("Liquidity buffer vs. the semi-annual distributions", {"size": 11.5, "space": 8})],
      [("AI-linked holdings vs. hyperscaler cash flow and capex guidance", {"size": 11.5, "space": 8})],
      [("Fed path after the December meeting", {"size": 11.5, "space": 8})],
      [("Long-term horizon: two months is too short to judge a portfolio built for income over years", {"size": 11.5, "color": MUTED})]])
@@ -284,7 +307,7 @@ ptfM = new_slide("Portfolio as of 30.11.2026 - M.")
 ptfM.shapes.add_picture(os.path.join(os.path.dirname(os.path.abspath(__file__)), "mimg", "m_portfolio.png"), Inches(0.72), Inches(2.04), width=Inches(10.28))
 
 new = dict(km=km, hh=hh, bw=bw, inc=inc, gl=gl, sc=sc, th=th, cl=cl)
-order = [cover, km, agenda1, guide, gl, agenda2, markets, hh, ptfM, ptf, contrib, bw, inc, agenda3, alloc, bonds, eqsec, eqgeo,
+order = [cover, km, agenda1, guide, gl, dist, agenda2, markets, hh, ptfM, ptf, contrib, bw, inc, agenda3, alloc, bonds, eqsec, eqgeo,
          agenda4, macro, views, sc, th, cl, discl, final]
 lst = prs.slides._sldIdLst
 ids = {s.slide_id: el for s, el in zip(prs.slides, list(lst))}
