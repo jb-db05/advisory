@@ -107,7 +107,7 @@ def table(s, x, y, w, colw, rows, size=11, rowh=0.36, bold_last=False, aligns=No
                 f.bold = last or opts.get("bold", False); f.color.rgb = opts.get("color", NAVY)
     return gt
 
-def notes(s, t): s.notes_slide.notes_text_frame.text = t
+def notes(s, t): pass  # client version: no speaker notes
 
 def hbar(s, x, y, w, h, cats, series, colors, fmt=pct, gap=55, overlap=0, point_colors=None, legend=False, vmin=None, vmax=None, size=10):
     cd = CategoryChartData(); cd.categories = cats
@@ -365,7 +365,7 @@ for i, (big, col, head, items) in enumerate([
         ("Prêt pour le rebond", NAVY, "Un portefeuille solide",
          ["Toutes les limites du mandat sont respectées", "Des obligations qui rapportent env. 6" + NB + "% par an", "Des achats faits par étapes, en partie à prix réduits"]),
         ("USD 200'000", GREEN, "Les revenus convenus sont assurés",
-         ["Prochain versement : Prince 125'000, Princesse 75'000", "Montant déjà disponible en cash sur les comptes", "Aucun placement à vendre pour le payer"])]):
+         ["Premier versement : Prince 125'000, Princesse 75'000", "Montant déjà disponible en cash sur les comptes", "Aucun placement à vendre pour le payer"])]):
     x = 0.73 + i * 3.47
     card(km, x, 2.05, 3.3, 3.65)
     text(km, x + 0.2, 2.25, 2.9, 1.0, [[(big, {"size": 22, "bold": True, "color": col})], [(head, {"size": 13, "bold": True})]])
@@ -396,17 +396,17 @@ for i, (name, pay, exp, cash) in enumerate([("Prince", 125000, P["inc"], P["liq"
     card(rev, x, 2.55, w, 3.65)
     text(rev, x + 0.25, 2.72, w - 0.5, 0.75, [[(name.upper(), {"size": 15, "bold": True})], [("Versement semestriel : USD " + num(pay), {"size": 12, "color": MUTED})]])
     for j, (lab, amt, sub, place) in enumerate([
-            ("Déjà reçu depuis octobre", "USD [à compléter]", "coupons, dividendes et produits structurés", True),
+            ("Revenus déjà encaissés", "inclus dans le cash", "coupons, dividendes et produits structurés, conservés sur le compte", False),
             ("Attendu sur les 12 prochains mois", "env. USD " + num(round(exp, -3)), "coupons et intérêts, dividendes en plus", False),
-            ("Cash déjà mis de côté", "USD " + num(cash), "couvre les 2 prochains versements (" + num(2 * pay) + ")", False)]):
+            ("Cash déjà mis de côté", "USD " + num(cash), "couvre les 2 premiers versements (" + num(2 * pay) + ")", False)]):
         y = 3.6 + j * 0.85
         tick(rev, x + 0.25, y + 0.05)
         text(rev, x + 0.7, y, 2.3, 0.75, [[(lab, {"size": 12, "bold": True})], [(sub, {"size": 10, "color": MUTED})]])
         if place: rect(rev, x + 3.0, y - 0.02, w - 3.2, 0.42, RGBColor(0xFF, 0xF3, 0xC4))
         text(rev, x + 3.0, y, w - 3.25, 0.4, [(amt, {"size": 14, "bold": True, "color": RED if place else NAVY})], align=PP_ALIGN.RIGHT)
 callout(rev, 0.73, 6.45, 10.28, 1.0)
-text(rev, 1.0, 6.58, 9.8, 0.8, [[("Les deux versements des 12 prochains mois sont déjà disponibles en cash, sans rien vendre. ", {"size": 12.5, "bold": True}),
-     ("Les revenus qui arrivent ensuite reconstituent cette réserve.", {"size": 12.5, "color": MUTED})]])
+text(rev, 1.0, 6.58, 9.8, 0.8, [[("Aucun versement n'a encore été effectué. Les deux premiers versements semestriels sont déjà disponibles en cash, sans rien vendre. ", {"size": 12.5, "bold": True}),
+     ("Les revenus suivants reconstituent cette réserve.", {"size": 12.5, "color": MUTED})]])
 notes(rev, "Déjà reçu : à compléter depuis le relevé des revenus encaissés (coupons, dividendes, produits structurés) du 1.10 au 30.11.2026. Attendu sur 12 mois : coupons contractuels des obligations, des produits structurés (conditionnels) et intérêts du dépôt fiduciaire, d'après l'export de dépôt ; dividendes non inclus. Cash mis de côté : comptes courants et dépôt fiduciaire au 30.11.2026.")
 
 sc = new_slide("Perspectives 2027 : la « Modération » est notre scénario central", "Syz Macro Clock : quatre scénarios pour 2027 et leurs probabilités")
@@ -434,7 +434,7 @@ cl = new_slide("Conclusion : garder le cap")
 for i, (n, h, b) in enumerate([
         ("1", "Une baisse modérée", "Les marchés ont baissé, le portefeuille aussi (−2,1" + NB + "%), mais les obligations ont amorti le choc. Rien n'a été vendu."),
         ("2", "Un portefeuille robuste", "Toutes les limites du mandat sont respectées et le portefeuille est positionné pour profiter du rebond."),
-        ("3", "Des revenus au rendez-vous", "Les deux prochains versements semestriels sont déjà disponibles en cash.")]):
+        ("3", "Des revenus au rendez-vous", "Les deux premiers versements semestriels sont déjà disponibles en cash.")]):
     y = 2.15 + i * 1.6
     rect(cl, 0.73, y + 0.05, 0.6, 0.6, AMBER, MSO_SHAPE.OVAL)
     text(cl, 0.73, y + 0.05, 0.6, 0.6, [(n, {"size": 18, "bold": True, "color": WHITE})], anchor=MSO_ANCHOR.MIDDLE, align=PP_ALIGN.CENTER)
@@ -480,6 +480,10 @@ for sl in prs.slides:
 cp = prs.core_properties
 cp.title = "Revue de fin d'année 2026"; cp.author = ""; cp.last_modified_by = ""; cp.subject = ""; cp.keywords = ""; cp.comments = ""
 cp.language = "fr-CH"
+for sl in prs.slides:
+    if sl.has_notes_slide:
+        for ph in sl.notes_slide.placeholders:
+            if ph.placeholder_format.type == 2 and ph.has_text_frame: ph.text_frame.text = ""
 prs.save(OUT)
 
 APP = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" '
