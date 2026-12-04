@@ -47,3 +47,14 @@ disclaimer strip on the right are the template's: keep clear of x > 11.1 in.
   cannot gradient-fill an icon).
 - Strong colour box (call-out): orange gradient, white text and icon, one per slide at most.
 - No grey filled text boxes, no outlines, no drop shadows in black, no clip-art, no emoji.
+
+## Guideline page anatomy (default)
+
+- **Title:** Nunito Sans ExtraBold 30 pt (26 / 22 pt if long), Tiger → Mango gradient, top left.
+- **Subtitle:** Nunito Sans regular 15 pt, Space Blue, one short line under the title.
+- **Section label:** vertical, left edge, 8 pt spaced caps (spc 2.5 pt), Blueberry: `SECTION 2 | OUR APPROACH`.
+- **Footer:** deck name in 8 pt spaced caps, Blueberry, next to the template page number.
+- **Glow box:** white, 0.28 in corner radius, Mango Amber glow 22%, blur 45 pt, no offset. One per slide.
+- **Figures:** ExtraBold 24-34 pt in Tiger or Space Blue on white; label under in Muted Ink 10.5 pt.
+- **Icons:** gradient circles (`_c`) for steps and messages; gradient glyphs (`_g`) above figures.
+- **Divider:** "Title slide gradient" layout, logo top centre, `SECTION n` 12 pt spaced white caps, title 40 pt white.

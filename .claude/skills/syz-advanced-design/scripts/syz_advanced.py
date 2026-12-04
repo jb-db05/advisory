@@ -96,7 +96,7 @@ def _nice_range(lo, hi, ticks=6):
     return (math.floor(lo / step) * step, math.ceil(hi / step) * step)
 
 
-class AdvancedDeck(Deck):
+class AdvancedDeck(Deck):  # noqa: F811 (redefined below with SyzStyle)
     LEFT, WIDTH, RIGHT = 0.60, 10.49, 11.09
     BOTTOM, FOOT = 7.49, 7.60
     GAP = 0.18
@@ -368,6 +368,332 @@ class AdvancedDeck(Deck):
                 s.data_labels.font.name = F
                 s.data_labels.font.color.rgb = _rgb(T.SPACE_BLUE)
         return gf
+
+
+# ---------------------------------------------------------------- guideline style
+# The look of the Syz Visual Guidelines (pages 31, 34, 38, 42): a large orange
+# gradient title with a plain navy subtitle, a light vertical section label on
+# the left edge, a spaced-caps footer, ONE soft glow box per slide, figures set
+# straight on white, icons in gradient circles joined by hairlines, gradient
+# section dividers. Prefer these over stacks of cards: fewer boxes, more air.
+
+def _spaced(run, spc=300):
+    """Letter-spacing in 1/100 pt (the guideline's spaced caps)."""
+    run.font._element.set("spc", str(spc))
+
+
+def _gradient_text(run, stops=None, angle=0):
+    """Tiger -> Mango gradient fill on a text run (PowerPoint renders it; viewers
+    that cannot fall back to the first stop, Tiger Orange)."""
+    stops = stops or [(0.0, T.TIGER_ORANGE), (1.0, T.MANGO_AMBER)]
+    rpr = run.font._element
+    for old in rpr.findall(qn("a:solidFill")) + rpr.findall(qn("a:gradFill")):
+        rpr.remove(old)
+    g = rpr.makeelement(qn("a:gradFill"), {"rotWithShape": "1"})
+    lst = g.makeelement(qn("a:gsLst"), {})
+    for pos, hx in stops:
+        gs = lst.makeelement(qn("a:gs"), {"pos": str(int(pos * 100000))})
+        gs.append(gs.makeelement(qn("a:srgbClr"), {"val": hx}))
+        lst.append(gs)
+    g.append(lst)
+    g.append(g.makeelement(qn("a:lin"), {"ang": str(int(angle * 60000)), "scaled": "1"}))
+    ln = rpr.find(qn("a:ln"))
+    if ln is not None:
+        ln.addnext(g)
+    else:
+        rpr.insert(0, g)
+
+
+def _shadow(shape, colour, alpha, blur_pt=40, dist_pt=0):
+    sp = shape._element.spPr
+    for old in sp.findall(qn("a:effectLst")):
+        sp.remove(old)
+    eff = sp.makeelement(qn("a:effectLst"), {})
+    sh = eff.makeelement(qn("a:outerShdw"), {"blurRad": str(int(blur_pt * 12700)),
+                                             "dist": str(int(dist_pt * 12700)),
+                                             "dir": "5400000", "algn": "ctr", "rotWithShape": "0"})
+    c = sh.makeelement(qn("a:srgbClr"), {"val": colour})
+    c.append(c.makeelement(qn("a:alpha"), {"val": str(int(alpha * 100000))}))
+    sh.append(c)
+    eff.append(sh)
+    sp.append(eff)
+
+
+class SyzStyle:
+    """Mixin with the guideline-style scaffold and components (in inches)."""
+    NAME = ""                     # deck name for the footer, e.g. "CRASH PROTECTION"
+    SOFT_GRID = "E9ECF2"
+
+    # ---------------------------------------------------------- scaffold
+    def page(self, title, subtitle=None, section=None):
+        """Content slide in the guideline style: big orange gradient title,
+        regular navy subtitle, vertical 'SECTION n | NAME' label, spaced footer.
+        Lay content from self.top_in(slide) (2.45 in with a subtitle, 2.05 without)."""
+        slide = self._slide("Title")
+        tf = slide.shapes.title.text_frame
+        tf.word_wrap = True
+        r = tf.paragraphs[0].add_run()
+        r.text = title
+        r.font.size = Pt(30 if len(title) <= 46 else 26 if len(title) <= 56 else 22)
+        r.font.bold = True
+        r.font.name = F_XB
+        _gradient_text(r)
+        for ph in slide.placeholders:
+            if ph.placeholder_format.idx == 14:
+                if subtitle:
+                    rr = ph.text_frame.paragraphs[0].add_run()
+                    rr.text = subtitle
+                    rr.font.size = Pt(15)
+                    rr.font.name = F
+                    rr.font.color.rgb = _rgb(T.SPACE_BLUE)
+                else:
+                    ph._element.getparent().remove(ph._element)
+        if section:
+            tb = slide.shapes.add_textbox(I(0.12), I(0.35), I(0.32), I(3.6))
+            bp = tb.text_frame._txBody.bodyPr
+            bp.set("vert", "vert270")
+            bp.set("anchor", "t")
+            p = tb.text_frame.paragraphs[0]
+            p.alignment = PP_ALIGN.RIGHT
+            rr = p.add_run()
+            rr.text = section.upper()
+            rr.font.size = Pt(8)
+            rr.font.name = F
+            rr.font.color.rgb = _rgb(T.BLUEBERRY_BLUE)
+            _spaced(rr, 250)
+        if self.NAME:
+            tb = self.text(slide, 6.2, 7.92, 4.85, 0.22, [self.NAME.upper() + "    |"], 8,
+                           T.BLUEBERRY_BLUE, align="r", anchor="m")
+            _spaced(tb.text_frame.paragraphs[0].runs[0], 250)
+        slide._syz_top = 2.45 if subtitle else 2.05
+        return slide
+
+    def top_in(self, slide) -> float:
+        if hasattr(slide, "_syz_top"):
+            return slide._syz_top
+        return (CONTENT_TOP if getattr(slide, "_syz_has_standfirst", False) else CONTENT_TOP_TIGHT) / EMU_IN
+
+    def section(self, n, title):
+        """Guideline section divider (p.31): full orange gradient, logo top centre,
+        'SECTION n' in spaced caps and a big white title, centred."""
+        slide = self._slide("Title slide gradient")
+        t = slide.shapes.title
+        t.left, t.top, t.width, t.height = I(0.7), I(4.05), I(10.29), I(1.0)
+        p = t.text_frame.paragraphs[0]
+        p.alignment = PP_ALIGN.CENTER
+        r = p.add_run()
+        r.text = title
+        r.font.size = Pt(40)
+        r.font.bold = True
+        r.font.name = F_XB
+        r.font.color.rgb = _rgb(T.WHITE)
+        tb = self.text(slide, 0.7, 3.55, 10.29, 0.4, [f"SECTION {n}"], 12, T.WHITE, align="c", anchor="b")
+        _spaced(tb.text_frame.paragraphs[0].runs[0], 300)
+        return slide
+
+    # ---------------------------------------------------------- boxes
+    def glow_box(self, slide, x, y, w, h, colour=None, alpha=0.22, radius_in=0.28):
+        """Big white rounded box with the soft orange glow (8.1). One per slide."""
+        shp = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, I(x), I(y), I(w), I(h))
+        shp.adjustments[0] = min(0.5, radius_in / min(w, h))
+        shp.shadow.inherit = False
+        shp.fill.solid()
+        shp.fill.fore_color.rgb = _rgb(T.WHITE)
+        shp.line.fill.background()
+        _shadow(shp, colour or T.MANGO_AMBER, alpha, blur_pt=45)
+        return shp
+
+    def chart_box(self, slide, x, y, w, h, title=None, pad=0.3):
+        """Glow box with a quiet navy title; returns the chart area (x, y, w, h)."""
+        self.glow_box(slide, x, y, w, h)
+        top = 0.22
+        if title:
+            self.text(slide, x + pad, y + 0.2, w - 2 * pad, 0.32, [title], 11, T.SPACE_BLUE, bold=True, anchor="m")
+            top = 0.6
+        return (x + pad - 0.08, y + top, w - 2 * pad + 0.16, h - top - 0.2)
+
+    def pill(self, slide, x, y, text, w=None, h=0.42, size=11, icon=None):
+        """Primary button (8.2): gradient pill, white bold text, soft blue 20% shadow."""
+        w = w or max(1.4, 0.115 * size / 11 * len(text) + 0.7 + (0.35 if icon else 0))
+        shp = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, I(x), I(y), I(w), I(h))
+        shp.adjustments[0] = 0.5
+        shp.shadow.inherit = False
+        gradient_fill(shp, [(0.0, T.MANGO_AMBER), (1.0, T.TIGER_ORANGE)], angle=0)
+        _shadow(shp, T.BLUEBERRY_BLUE, 0.20, blur_pt=12, dist_pt=3)
+        dx = 0
+        if icon:
+            self.icon(slide, icon, x + 0.16, y + (h - 0.26) / 2, 0.26, "w")
+            dx = 0.3
+        self.text(slide, x + dx, y, w - dx, h, [text], size, T.WHITE, bold=True, align="c", anchor="m")
+        return x + w
+
+    def message(self, slide, text, y, x=None, w=None, icon="lightbulb"):
+        """The take-away line, without a box: gradient icon button + navy sentence."""
+        x = self.LEFT if x is None else x
+        w = self.WIDTH if w is None else w
+        self.icon(slide, icon, x, y, 0.46, "c")
+        self.text(slide, x + 0.62, y - 0.04, w - 0.62, 0.54, [text], 14, T.SPACE_BLUE, anchor="m",
+                  font="Nunito SemiBold", autofit_min=10)
+        return y + 0.5
+
+    # ---------------------------------------------------------- figures on white
+    def stats(self, slide, items, y, x=None, w=None, h=1.25, fig_size=34, icons=True):
+        """Figures straight on white, split by thin vertical hairlines:
+        [(icon or None, figure, label, colour or None), ...]."""
+        cols = self.cols(len(items), x, w, gap=0)
+        for k, ((cx, cw), it) in enumerate(zip(cols, items)):
+            ic, fig, lab = it[:3]
+            col = (it[3] if len(it) > 3 and it[3] else T.SPACE_BLUE)
+            content = (0.5 if ic and icons else 0) + fig_size / 72 * 1.25 + 0.5
+            yy = y + max(0.0, (h - content) / 2)      # centred in the row
+            if ic and icons:
+                self.icon(slide, ic, cx + (cw - 0.4) / 2, yy, 0.4, "g")
+                yy += 0.5
+            self.text(slide, cx + 0.1, yy, cw - 0.2, fig_size / 72 * 1.25, [fig], fig_size, col,
+                      bold=True, align="c", anchor="m", autofit_min=16)
+            yy += fig_size / 72 * 1.25 + 0.02
+            self.text(slide, cx + 0.2, yy, cw - 0.4, 0.48, [lab], 10.5, MUTED_INK, align="c", autofit_min=8)
+            if k:
+                ln = slide.shapes.add_connector(1, I(cx), I(y + 0.1), I(cx), I(y + h - 0.1))
+                ln.line.color.rgb = _rgb(HAIRLINE)
+                ln.line.width = Pt(0.75)
+        return y + h
+
+    def flow(self, slide, items, y, x=None, w=None, icon_size=0.7, body_h=0.9, line=True, numbered=True):
+        """Horizontal process without boxes: gradient icon buttons on a hairline,
+        small number, bold title, one short line. [(icon, title, body), ...]."""
+        cols = self.cols(len(items), x, w)
+        cy = y + icon_size / 2
+        x0 = cols[0][0] + cols[0][1] / 2
+        x1 = cols[-1][0] + cols[-1][1] / 2
+        if line:
+            ln = slide.shapes.add_connector(1, I(x0), I(cy), I(x1), I(cy))
+            ln.line.color.rgb = _rgb(T.GOLD_YELLOW)
+            ln.line.width = Pt(1.25)
+        for k, ((cx, cw), (ic, title, body)) in enumerate(zip(cols, items)):
+            mx = cx + cw / 2
+            self.icon(slide, ic, mx - icon_size / 2, y, icon_size, "c")
+            if numbered:
+                self.text(slide, cx, y + icon_size + 0.15, cw, 0.3, [f"0{k + 1}"], 9, RUST, bold=True, align="c")
+            self.text(slide, cx, y + icon_size + 0.42, cw, 0.36, [title], 13, T.SPACE_BLUE, bold=True,
+                      align="c", autofit_min=10)
+            if body:
+                self.text(slide, cx + 0.1, y + icon_size + 0.8, cw - 0.2, body_h, [body], 10.5, MUTED_INK,
+                          align="c", autofit_min=8)
+        return y + icon_size + 0.8 + (body_h if any(b for *_, b in items) else 0)
+
+    def timeline_h(self, slide, items, y, x=None, w=None):
+        """Horizontal timeline: gradient line, alternating orange / navy dots,
+        date above, a short line below. [(date, text), ...]."""
+        x = self.LEFT if x is None else x
+        w = self.WIDTH if w is None else w
+        bar = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, I(x), I(y - 0.025), I(w), I(0.05))
+        bar.adjustments[0] = 0.5
+        bar.shadow.inherit = False
+        gradient_fill(bar, [(0.0, T.TIGER_ORANGE), (0.5, T.MANGO_AMBER), (1.0, T.GOLD_YELLOW)], angle=0)
+        for k, ((cx, cw), (dt, txt)) in enumerate(zip(self.cols(len(items), x, w), items)):
+            mx = cx + cw / 2
+            dot = slide.shapes.add_shape(MSO_SHAPE.OVAL, I(mx - 0.13), I(y - 0.13), I(0.26), I(0.26))
+            dot.shadow.inherit = False
+            dot.fill.solid()
+            dot.fill.fore_color.rgb = _rgb(T.TIGER_ORANGE if k % 2 == 0 else T.SPACE_BLUE)
+            dot.line.color.rgb = _rgb(T.WHITE)
+            dot.line.width = Pt(2.5)
+            _shadow(dot, T.BLUEBERRY_BLUE, 0.2, blur_pt=8, dist_pt=2)
+            self.text(slide, cx, y - 0.62, cw, 0.4, [dt], 13, RUST if k % 2 == 0 else T.SPACE_BLUE,
+                      bold=True, align="c", anchor="b")
+            self.text(slide, cx + 0.08, y + 0.28, cw - 0.16, 1.2, [txt], 10.5, BODY_INK, align="c", autofit_min=8)
+        return y + 1.5
+
+    def donut(self, slide, items, x, y, w, h, centre="", hole=84, box=True):
+        """Guideline 7.3 pie chart: thin ring with the title in the centre, two-
+        column legend (colour square, CAPS label in the series colour, grey note).
+        items: [(label, value, note, colour), ...]."""
+        if box:
+            self.glow_box(slide, x, y, w, h)
+        d = min(h - 0.6, w * 0.38)
+        dx, dy = x + 0.45, y + (h - d) / 2
+        # The ring is drawn with block arcs, not a chart: the thin guideline ring
+        # then looks the same in PowerPoint, Keynote and LibreOffice.
+        total = float(sum(it[1] for it in items))
+        ang = 270.0
+        gap = 1.2 if len(items) > 1 else 0
+        ring = []
+        for it in items:
+            sweep = 360.0 * it[1] / total
+            arc = slide.shapes.add_shape(MSO_SHAPE.BLOCK_ARC, I(dx), I(dy), I(d), I(d))
+            arc.shadow.inherit = False
+            arc.adjustments[0] = ((ang + gap / 2) % 360) * 0.6
+            arc.adjustments[1] = ((ang + sweep - gap / 2) % 360) * 0.6
+            arc.adjustments[2] = (100 - hole) / 200.0
+            arc.fill.solid()
+            arc.fill.fore_color.rgb = _rgb(it[3])
+            arc.line.fill.background()
+            ring.append(arc)
+            ang += sweep
+        gf = ring
+        if centre:
+            self.text(slide, dx + d * 0.18, dy + d * 0.3, d * 0.64, d * 0.4, [centre], 16, T.SPACE_BLUE,
+                      align="c", anchor="m", autofit_min=10)
+        lx = dx + d + 0.55
+        lw = x + w - lx - 0.3
+        rows = (len(items) + 1) // 2
+        rh = min(0.95, (h - 0.8) / rows)
+        ly0 = y + (h - rows * rh) / 2
+        for k, it in enumerate(items):
+            col, row = k // rows, k % rows
+            cx = lx + col * lw / 2
+            cy = ly0 + row * rh
+            sq = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, I(cx), I(cy + 0.06), I(0.14), I(0.14))
+            sq.shadow.inherit = False
+            sq.fill.solid()
+            sq.fill.fore_color.rgb = _rgb(it[3])
+            sq.line.fill.background()
+            lab = self.text(slide, cx + 0.26, cy, lw / 2 - 0.35, 0.28, [it[0].upper()], 9.5,
+                            RUST if it[3] in (T.TIGER_ORANGE, T.MANGO_AMBER, T.GOLD_YELLOW) else it[3],
+                            bold=True, anchor="m", autofit_min=7)
+            _spaced(lab.text_frame.paragraphs[0].runs[0], 60)
+            if it[2]:
+                self.text(slide, cx + 0.26, cy + 0.28, lw / 2 - 0.35, rh - 0.3, [it[2]], 9.5, MUTED_INK,
+                          autofit_min=7.5)
+        return gf
+
+    # ---------------------------------------------------------- lighter charts
+    def _style_chart(self, chart, legend=True, x_fmt=None, y_fmt=None):
+        """Quiet axes: no value-axis line, very light gridlines, legend on top."""
+        chart.has_title = False
+        chart.has_legend = legend
+        if legend:
+            chart.legend.position = XL_LEGEND_POSITION.TOP
+            chart.legend.include_in_layout = False
+            chart.legend.font.size = Pt(9.5)
+            chart.legend.font.name = F
+            chart.legend.font.color.rgb = _rgb(BODY_INK)
+        for ax, fmt in ((chart.category_axis, x_fmt), (chart.value_axis, y_fmt)):
+            ax.tick_labels.font.size = Pt(9)
+            ax.tick_labels.font.name = F
+            ax.tick_labels.font.color.rgb = _rgb(MUTED_INK)
+            ax.tick_label_position = XL_TICK_LABEL_POSITION.LOW
+            if fmt:
+                ax.tick_labels.number_format = fmt
+                ax.tick_labels.number_format_is_linked = False
+        chart.category_axis.format.line.color.rgb = _rgb(HAIRLINE)
+        chart.value_axis.format.line.fill.background()
+        from pptx.enum.chart import XL_TICK_MARK
+        chart.value_axis.major_tick_mark = XL_TICK_MARK.NONE
+        chart.category_axis.major_tick_mark = XL_TICK_MARK.NONE
+        chart.value_axis.has_major_gridlines = True
+        chart.value_axis.major_gridlines.format.line.color.rgb = _rgb(self.SOFT_GRID)
+        chart.value_axis.major_gridlines.format.line.width = Pt(0.5)
+
+
+class AdvancedDeck(SyzStyle, AdvancedDeck):   # noqa: F811
+    """AdvancedDeck with the guideline style on top. AdvancedDeck(name="DECK NAME")
+    puts the name in the spaced footer of every page()."""
+
+    def __init__(self, *a, name="", **k):
+        super().__init__(*a, **k)
+        self.NAME = name
 
 
 # ---------------------------------------------------------------- market data

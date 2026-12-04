@@ -21,3 +21,12 @@ then look at every page of the contact sheet and at full size for each new recip
 
 **Frame**
 - [ ] Cover, *Important Information* and closing page present.
+
+## Guideline style checks
+
+- [ ] Title orange, 3-7 words, one line; subtitle navy, one line.
+- [ ] Vertical section label and spaced footer on every content page.
+- [ ] At most one glow box (or one group) per slide; no stack of text cards.
+- [ ] Under ~40 words of body per slide; numbers in `stats`, not sentences.
+- [ ] Figures centred in their glow box; no empty band at the bottom of a box.
+- [ ] One `message` line at most; a section divider before each new part.

@@ -28,27 +28,60 @@ Run the scripts; do not rewrite them.
    deck rebuilds identically); terms from the user's documents. A hypothetical value says
    "hypothetical" on the slide and in the footnote. Chart rules:
    [references/charts-data.md](references/charts-data.md).
-5. **Write the build script** in the scratchpad or `output/`, starting from
-   [examples/dci_explainer.py](examples/dci_explainer.py). Pattern:
+5. **Write the build script** in the scratchpad or `output/`. Use the guideline style
+   (`page`, `section`, `chart_box`, `stats`, `flow`, `donut`, `timeline_h`, `message`) by default:
    ```python
    import sys; sys.path.insert(0, ".claude/skills/syz-advanced-design/scripts")
    from syz_advanced import AdvancedDeck, closes, T
-   d = AdvancedDeck()
+   d = AdvancedDeck(name="Deck name")            # name goes in the spaced footer
    d.cover("Title", kicker="EDUCATION", subtitle="...", dateline="December 2026")
-   s = d.content("The message of the slide in one line", kicker="HOW IT WORKS",
-                 standfirst="One sentence that says what the slide shows.")
-   d.steps(s, [("savings", "You invest", "..."), ("calendar_month", "At maturity", "...")], w=5.6)
+   d.section(1, "Why it matters")                # orange gradient divider
+   s = d.page("Short message title", "One plain subtitle", "Section 1  |  Why it matters")
+   y = d.top_in(s)
+   d.stats(s, [("timer", "-34%", "COVID-19, in 33 days", T.TIGER_ORANGE), ...], y=y)
+   x, y2, w, h = d.chart_box(s, d.LEFT, y + 1.8, d.WIDTH, 3.4)
+   d.bar_chart_adv(s, x, y2, w, h, cats, {"S&P 500": vals}, legend=False)
    d.footnote(s, "Source / hypothetical note.")
    d.disclaimer(); d.closing(); d.save("output/deck.pptx")
    ```
    Geometry is in inches: content from `d.LEFT` (0.60) over `d.WIDTH` (10.49), from
    `d.top_in(s)` down to `d.BOTTOM` (7.49); `d.cols(n)` gives equal columns, `d.GAP` = 0.18.
+   A full worked deck in this style: [examples/guideline_style.py](examples/guideline_style.py).
 6. **QC and look.** Run
    `python .claude/skills/syz-advanced-design/scripts/qc.py output/deck.pptx`. Fix every ERROR,
    then open `contact_sheet.png` and a full-size page of each recipe and check against
    [references/qc-checklist.md](references/qc-checklist.md). Iterate until clean.
 7. **Hand over** the .pptx (and the PDF from the QC folder if asked), the list of hypothetical
    values, the data sources and dates, and any open points.
+
+## Guideline style: the default look
+
+From the Syz Visual Guidelines (section dividers p.31, data display p.34, buttons p.38,
+PowerPoint best practice p.42). **Smooth, not boxy:** at most one glow box per slide, figures
+sit on white, icons in gradient circles joined by hairlines, a slide reads in five seconds.
+
+| Method | Use |
+| --- | --- |
+| `page(title, subtitle, section)` | content slide: big Tiger→Mango gradient title, regular navy subtitle, vertical spaced "SECTION n \| NAME" label at the left edge, spaced footer |
+| `section(n, title)` | full orange gradient divider, logo top centre, "SECTION n" + big white title |
+| `glow_box(s, x, y, w, h)` | big white rounded box, soft orange glow: the one container on a slide |
+| `chart_box(s, x, y, w, h, title)` | glow box with a quiet navy title; returns the chart area |
+| `stats(s, [(icon/None, figure, label, colour)], y)` | big figures on white split by thin vertical hairlines (put inside a glow box or not) |
+| `flow(s, [(icon, title, body)], y, line=, numbered=)` | horizontal process: icon buttons on a gold hairline, 01/02/03, title, one line |
+| `donut(s, [(label, value, note, colour)], x, y, w, h, centre=)` | thin ring with the title in the middle, 2-column legend (square, CAPS label in series colour, grey note) |
+| `timeline_h(s, [(date, text)], y)` | gradient line, white-ringed dots alternating orange / navy |
+| `message(s, text, y, icon=)` | the take-away sentence with an icon button, no box |
+| `pill(s, x, y, text)` | primary button: gradient pill, white bold text, blue 20% shadow |
+
+Writing rules for this style: titles of 3-7 words; subtitles one short line; labels under
+figures of 2-6 words; one `message` per slide at most; no body paragraphs. Numbers go in
+`stats`, not in sentences. Never stack more than one row of cards; if a slide needs more
+than ~40 words, split it. Charts use the light styling (no value axis line, faint gridlines,
+legend on top); drop the legend for a single series.
+
+The card components below (`icon_card`, `steps`, `features`, `scenarios`, `kpi_list`,
+`kpi_tiles`, `gradient_callout`) are still available but are boxier: use them sparingly,
+never more than one card group per slide.
 
 ## Components (AdvancedDeck)
 
@@ -81,7 +114,8 @@ repository's `SKILL.md` for those.
   Space, secondary colours only for data, at most three per slide. Small orange text uses
   `RUST` (C2500A) for contrast. Summary in [references/design-system.md](references/design-system.md).
 - No grey text boxes: content sits on white cards with shadows, or directly on white.
-- One message per slide; title states it; kicker in caps names the section.
+- One message per slide; the orange title states it; the vertical label names the section.
+- Smooth layout: one glow box per slide at most, figures on white, no walls of text boxes.
 - No invented figures; no client names or account numbers in slides or file names.
 - If an icon is missing, add its Material Symbols name to `scripts/icons.txt` and re-render
   (instructions in [references/icons.md](references/icons.md)); never substitute emoji in a
