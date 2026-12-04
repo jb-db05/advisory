@@ -368,8 +368,8 @@ for i, (big, col, head, items) in enumerate([
          ["Marchés favorables de janvier à fin septembre", "Octobre et novembre difficiles pour les actions", "Les obligations ont amorti la baisse", "Aucune perte réalisée : rien n'a été vendu"]),
         ("Prêt pour le rebond", NAVY, "Un portefeuille solide",
          ["Toutes les limites du mandat sont respectées", "Moins de technologie que le marché", "Obligations à échéances courtes, env. 6" + NB + "% par an", "Du cash disponible pour saisir des opportunités"]),
-        ("USD 200'000", GREEN, "Premier versement semestriel, pour les deux comptes ensemble",
-         ["Prince 125'000 + Princesse 75'000", "Montant déjà disponible en cash", "Aucun placement à vendre pour le payer"])]):
+        ("USD 200'000", GREEN, "Versement semestriel, pour les deux comptes ensemble",
+         ["Objectif sur 12 mois : 400'000, payé en deux fois", "1er versement en cours de constitution, versé dès que le signal sera donné", "Montant déjà plus que couvert par le cash", "Alimenté par les coupons et une poche de cash constituée de façon opportuniste"])]):
     x = 0.73 + i * 3.47
     card(km, x, 2.05, 3.3, 4.0)
     text(km, x + 0.2, 2.25, 2.9, 1.1, [[(big, {"size": 22, "bold": True, "color": col})], [(head, {"size": 12.5, "bold": True})]])
@@ -394,15 +394,15 @@ foot(gl, "Autres placements = les quatre produits structurés. Source : rapports
 
 # ---- 3. Revenus et distributions (une seule page)
 rev = new_slide("Vos revenus : la distribution convenue est assurée",
-                "Distribution nette convenue : USD 250'000 par an pour Prince et USD 150'000 pour Princesse, versée chaque semestre")
+                "Objectif sur 12 mois : USD 400'000 (Prince 250'000, Princesse 150'000), versé en deux fois : USD 200'000 chaque semestre")
 # timeline
 ty = 3.05
 ln = rev.shapes.add_connector(1, Inches(0.9), Inches(ty), Inches(10.85), Inches(ty)); ln.line.color.rgb = GREY; ln.line.width = Pt(2.5)
 steps = [(1.25, GREY, "1er oct. 2026", "Lancement", None),
-         (3.45, NAVY, "30 nov. 2026", "Aujourd'hui : aucun versement effectué", None),
-         (5.9, AMBER, "1er semestre 2027", "1er versement : USD 200'000", "déjà disponible en cash"),
-         (8.35, AMBER, "2e semestre 2027", "2e versement : USD 200'000", "déjà disponible en cash"),
-         (10.55, LAMBER, "Ensuite", "Versements suivants", None)]
+         (3.45, NAVY, "Aujourd'hui", "1er versement en cours de constitution", None),
+         (5.9, AMBER, "Dès le signal donné", "1er versement : USD 200'000", "déjà disponible en cash"),
+         (8.35, AMBER, "6 mois plus tard", "2e versement : USD 200'000", "déjà disponible en cash"),
+         (10.55, LAMBER, "Ensuite", "Chaque semestre", None)]
 for cx, col, when, what, ok_ in steps:
     rect(rev, cx - 0.14, ty - 0.14, 0.28, 0.28, col, MSO_SHAPE.OVAL)
     text(rev, cx - 1.1, ty - 0.55, 2.2, 0.3, [(when, {"size": 11, "bold": True})], align=PP_ALIGN.CENTER)
@@ -418,14 +418,15 @@ for i, (name, pay, exp, cash) in enumerate([("Prince", 125000, P["inc"], P["liq"
     text(rev, x + 0.25, 4.4, w - 0.5, 0.35, [[(name.upper() + "  ", {"size": 14, "bold": True}), ("versement semestriel USD " + num(pay), {"size": 11, "color": MUTED})]])
     for j, (lab, amt, bold) in enumerate([
             ("Cash déjà mis de côté", "USD " + num(cash), True),
-            ("dont les 2 premiers versements", num(2 * pay), False),
+            ("dont les 2 prochains versements", num(2 * pay), False),
             ("dont réserve pour saisir des opportunités", num(cash - 2 * pay), False),
             ("Revenus attendus sur 12 mois (coupons et intérêts)", "env. " + num(round(exp, -3)), False)]):
         y = 4.92 + j * 0.53
         if j in (0, 3): tick(rev, x + 0.25, y + 0.02, 0.26)
         text(rev, x + (0.65 if j in (0, 3) else 0.9), y, 3.2, 0.45, [(lab, {"size": 11.5 if j in (0, 3) else 10.5, "bold": j in (0, 3), "color": NAVY if j in (0, 3) else MUTED})])
         text(rev, x + 3.6, y, w - 3.85, 0.45, [(amt, {"size": 13 if bold else 11.5, "bold": j in (0, 3), "color": NAVY if j in (0, 3) else MUTED})], align=PP_ALIGN.RIGHT)
-foot(rev, "Les revenus déjà encaissés (coupons, dividendes, produits structurés) sont conservés sur les comptes et inclus dans le cash. Les revenus attendus reconstituent la réserve ; dividendes en plus. Liquidités au 30.11.2026.", 7.35)
+text(rev, 0.73, 7.3, 10.28, 0.45, [[("Une réserve plus que suffisante, alimentée de deux façons : ", {"size": 10.5, "bold": True}),
+     ("les paiements de certains placements (coupons, dividendes, produits structurés) et une poche de cash constituée de façon opportuniste. Liquidités au 30.11.2026.", {"size": 10.5, "color": MUTED})]])
 
 sc = new_slide("Perspectives 2027 : la « Modération » est notre scénario central", "Syz Macro Clock : quatre scénarios pour 2027 et leurs probabilités")
 c2 = hbar(sc, 0.73, 2.5, 5.3, 4.1, ["Modération (scénario central)", "Surchauffe puis récession", "Ralentissement", "Piège stagflationniste"],
@@ -461,7 +462,7 @@ cl = new_slide("Conclusion : un portefeuille solide, des revenus assurés")
 for i, (n, h, b) in enumerate([
         ("1", "Une baisse modérée", "Après des marchés favorables jusqu'à fin septembre, octobre et novembre ont été difficiles. Le portefeuille a reculé de 2,1" + NB + "%, la baisse des actions étant en partie amortie par les obligations. Rien n'a été vendu."),
         ("2", "Un portefeuille robuste", "Toutes les limites du mandat sont respectées. Moins de technologie que le marché : moins d'exposition en cas de forte baisse de ce secteur, qui pèse très lourd dans les indices. Des obligations à échéances courtes : peu exposées à une hausse brutale des taux d'emprunt des États."),
-        ("3", "Des revenus au rendez-vous", "Les deux premiers versements semestriels sont déjà disponibles en cash ; le surplus sert de réserve pour saisir des opportunités."),
+        ("3", "Des revenus au rendez-vous", "Le premier versement semestriel (USD 200'000 pour les deux comptes) est en cours de constitution et sera versé dès que le signal sera donné. Le cash disponible couvre déjà largement les deux prochains versements ; le surplus sert de réserve pour saisir des opportunités."),
         ("4", "Le temps long", "Deux mois, c'est très court pour un portefeuille conçu pour générer des revenus pendant de nombreuses années. Un peu de patience.")]):
     y = 2.05 + i * 1.38
     rect(cl, 0.73, y + 0.05, 0.55, 0.55, AMBER, MSO_SHAPE.OVAL)
