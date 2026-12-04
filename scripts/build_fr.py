@@ -244,7 +244,7 @@ ptf.shapes.add_picture(buf, Inches(7.2), Inches(2.62), width=Inches(3.8))
 text(ptf, 7.2, 4.85, 3.8, 0.8, [("Graphique de l'équipe de gestion : octobre puis novembre 2026. Profil identique pour les deux portefeuilles.", {"size": 10, "italic": True, "color": MUTED})])
 callout(ptf, 0.73, 6.25, 10.28, 1.15)
 text(ptf, 1.0, 6.38, 9.8, 0.95, [label("À retenir"),
-     [("Aucun dépôt ni retrait sur la période : le résultat net reflète uniquement les marchés. Les deux portefeuilles affichent la même performance, −2,10" + NB + "%, contre −3,9" + NB + "% pour le S&P 500.", {"size": 12})]])
+     [("Même performance pour les deux portefeuilles : −2,1" + NB + "%. Les actions ont coûté 1,8 point, les obligations en ont rapporté 0,5 : c'est l'équilibre du portefeuille qui joue.", {"size": 12})]])
 
 # Contributions
 contrib.shapes.title.text = "Contributions au 30.11.2026"
@@ -348,123 +348,66 @@ set_shape(views, "Content Placeholder 4", [["DEVISES & MATIÈRES PREMIÈRES"],
     "L'or reste surpondéré, l'une de nos couvertures préférées contre la dépréciation monétaire. À court terme, la hausse des rendements américains augmente le coût de sa détention."], size=10)
 
 # ================= new slides (French) =================
-km = new_slide("Deux mois après le lancement : le capital a suivi les marchés, les revenus continuent d'arriver")
-text(km, 0.73, 2.0, 10.28, 0.5, [("Une période courte pour un portefeuille de revenu à long terme : la baisse vient des marchés actions, les coupons n'en dépendent pas.", {"size": 13, "color": MUTED})])
-for i, (big, col, lab, body) in enumerate([
-        (pct(-2.1), RED, "Capital, 1er oct. – 30 nov.", "Performance de chaque portefeuille, contre −3,9" + NB + "% pour le S&P 500 et −8,8" + NB + "% pour le Nasdaq. Actions −1,8 pt, obligations +0,5 pt. Pertes non réalisées : rien n'a été vendu."),
-        ("USD 200'000", GREEN, "Prochaine distribution semestrielle", "Prince 125'000, Princesse 75'000 : déjà couverte par les liquidités mises de côté. Les coupons seuls rapportent USD 172'000 par an sur un objectif de 400'000."),
-        ("6,1–6,2" + NB + "%", NAVY, "Rendement obligataire à l'échéance", "Pour une duration de 2,7 ans, bien en deçà de la limite de 4 ans. Actions sous-pondérées en technologie et investies par étapes.")]):
-    x = 0.73 + i * 3.47
-    card(km, x, 2.7, 3.3, 2.4)
-    text(km, x + 0.2, 2.9, 2.9, 2.1, [[(big, {"size": 24, "bold": True, "color": col})], [(lab, {"size": 13, "bold": True, "space": 6})], [(body, {"size": 11.5, "color": MUTED})]])
-callout(km, 0.73, 5.4, 10.28, 1.6)
-text(km, 1.0, 5.58, 9.8, 1.3, [label("Ce que cela signifie pour vous"), [("Aucun changement proposé.", {"size": 15, "bold": True, "space": 4})],
-     [("Le portefeuille respecte ses directives, ses revenus sont contractuels et notre scénario central 2027 (« Modération ») plaide pour rester investi. Les fluctuations à court terme sont le prix de la croissance à long terme qu'apporte la poche actions.", {"size": 12, "color": MUTED})]])
+def tick(s, x, y, d=0.28):
+    rect(s, x, y, d, d, GREEN, MSO_SHAPE.OVAL)
+    text(s, x, y, d, d, [("✓", {"size": 11, "bold": True, "color": WHITE})], anchor=MSO_ANCHOR.MIDDLE, align=PP_ALIGN.CENTER)
 
+def tick_rows(s, x, y, w, items, gap=0.55, size=12):
+    for i, t in enumerate(items):
+        tick(s, x, y + i * gap)
+        text(s, x + 0.4, y + i * gap - 0.02, w - 0.4, gap, [(t, {"size": size})])
+
+# ---- 1. En bref
+km = new_slide("En bref : une baisse modérée, un portefeuille solide, des revenus au rendez-vous")
+for i, (big, col, head, items) in enumerate([
+        (pct(-2.1), RED, "Les marchés ont baissé, le portefeuille un peu",
+         ["Octobre et novembre ont été difficiles pour les actions", "Les obligations ont joué leur rôle d'amortisseur", "Aucune perte réalisée : rien n'a été vendu"]),
+        ("Prêt pour le rebond", NAVY, "Un portefeuille solide",
+         ["Toutes les limites du mandat sont respectées", "Des obligations qui rapportent env. 6" + NB + "% par an", "Des achats faits par étapes, en partie à prix réduits"]),
+        ("USD 200'000", GREEN, "Les revenus convenus sont assurés",
+         ["Prochain versement : Prince 125'000, Princesse 75'000", "Montant déjà disponible en cash sur les comptes", "Aucun placement à vendre pour le payer"])]):
+    x = 0.73 + i * 3.47
+    card(km, x, 2.05, 3.3, 3.65)
+    text(km, x + 0.2, 2.25, 2.9, 1.0, [[(big, {"size": 22, "bold": True, "color": col})], [(head, {"size": 13, "bold": True})]])
+    tick_rows(km, x + 0.2, 3.45, 2.95, items, gap=0.72, size=11.5)
+callout(km, 0.73, 6.0, 10.28, 1.4)
+text(km, 1.0, 6.15, 9.8, 1.15, [label("Notre recommandation"), [("Garder le cap : aucun changement proposé.", {"size": 15, "bold": True, "space": 4})],
+     [("Deux mois, c'est très court pour un portefeuille conçu pour plusieurs années. Un peu de patience : le temps joue pour vous.", {"size": 12, "color": MUTED})]])
+
+# ---- 2. Directives
 gl = new_slide("Votre portefeuille respecte ses directives", "Allocation effective par rapport aux fourchettes du mandat Équilibré USD")
-ok = ("Respecté", {"color": GREEN, "bold": True})
+ok = ("✓ Respecté", {"color": GREEN, "bold": True})
 rows = [["Classe d'actifs", "Fourchette", "Prince", "Princesse", "Statut"],
         ["Liquidités", "0–45" + NB + "%", pct(4.5), pct(4.4), ok], ["Obligations", "25–50" + NB + "%", pct(35.5), pct(35.5), ok],
         ["Actions", "25–60" + NB + "%", pct(48.5), pct(48.4), ok], ["Autres placements", "0–20" + NB + "%", pct(7.8), pct(8.1), ok],
         ["Matières premières", "0–10" + NB + "%", pct(3.6), pct(3.6), ok], ["Duration obligataire", "max. 4 ans", "2,7 ans", "2,7 ans", ok]]
-table(gl, 0.73, 2.55, 6.3, [1.95, 1.25, 0.95, 1.05, 1.1], rows, size=12, rowh=0.46)
+table(gl, 0.73, 2.55, 6.3, [1.95, 1.2, 0.95, 1.05, 1.15], rows, size=12, rowh=0.46)
 callout(gl, 7.3, 2.55, 3.71, 3.22)
-text(gl, 7.55, 2.73, 3.3, 2.95, [label("Équilibre capital et revenus"),
-     [("La moitié du portefeuille est investie en actifs de revenu : obligations, produits structurés et dépôts.", {"size": 12, "space": 6})],
-     [("L'autre moitié, en actions, est le moteur de croissance qui protège le capital contre l'inflation dans la durée.", {"size": 12, "color": MUTED})]])
-foot(gl, "Autres placements = les quatre produits structurés (autocallables sur paniers d'actions). Source : rapports de performance au 30.11.2026.", 6.1)
+text(gl, 7.55, 2.73, 3.3, 2.95, [label("Un portefeuille équilibré"),
+     [("Une moitié en placements de revenu (obligations, produits structurés, dépôts) : ils amortissent les baisses et paient les coupons.", {"size": 12, "space": 6})],
+     [("L'autre moitié en actions : le moteur de croissance à long terme.", {"size": 12, "color": MUTED})]])
+foot(gl, "Autres placements = les quatre produits structurés. Source : rapports de performance au 30.11.2026.", 6.1)
 
-dist = new_slide("Votre objectif de distribution : USD 400'000 par an, versés chaque semestre", "Distribution nette en espèces convenue pour chaque compte")
-rows = [["USD", "Prince", "Princesse", "Total"],
-        ["Capital de référence", "7'000'000", "4'500'000", "11'500'000"],
-        ["Distribution nette annuelle", "250'000", "150'000", "400'000"],
-        [("Versement semestriel", {"bold": True}), ("125'000", {"bold": True}), ("75'000", {"bold": True}), ("200'000", {"bold": True})],
-        ["Rendement net cible", "3,57" + NB + "%", "3,33" + NB + "%", "3,48" + NB + "%"],
-        ["Rendement brut cible", "4,57" + NB + "%", "4,33" + NB + "%", "4,48" + NB + "%"]]
-table(dist, 0.73, 2.55, 6.4, [2.5, 1.3, 1.3, 1.3], rows, size=12, rowh=0.45)
-callout(dist, 7.45, 2.55, 3.56, 2.7)
-text(dist, 7.7, 2.72, 3.15, 2.45, [label("Rapporté à la valeur actuelle"),
-     [("3,84" + NB + "% pour Prince, 3,43" + NB + "% pour Princesse", {"size": 13, "bold": True, "space": 6})],
-     [("Les valeurs au 30.11.2026 étant inférieures au capital de référence, la distribution pèse un peu plus que le rendement net cible.", {"size": 11.5, "color": MUTED})]])
-card(dist, 0.73, 5.65, 5.0, 1.35)
-text(dist, 0.95, 5.82, 4.6, 1.1, [label("Financée par les coupons"),
-     [("Environ USD 51'000 (Prince) et 35'000 (Princesse) de coupons contractuels par semestre : 41" + NB + "% et 46" + NB + "% de chaque versement.", {"size": 11.5, "color": MUTED})]])
-card(dist, 6.01, 5.65, 5.0, 1.35)
-text(dist, 6.23, 5.82, 4.6, 1.1, [label("Et par le rendement total"),
-     [("Le solde vient des dividendes et de la progression du portefeuille : le rendement brut cible (4,48" + NB + "%) est fixé un point au-dessus de la distribution nette.", {"size": 11.5, "color": MUTED})]])
-notes(dist, "Objectifs de distribution convenus avec le client (capital de référence USD 7,0 mio / 4,5 mio). Coupons par semestre = moitié du revenu contractuel annuel (export de dépôt) ; dividendes non inclus.")
-
-# Reserve visual: what has been set aside for the distributions
-rv = new_slide("Les distributions des 12 prochains mois sont déjà mises de côté", "Liquidités réservées (comptes courants et dépôt fiduciaire) et coupons attendus, en USD")
-X0, W = 2.35, 8.4; SCALE = W / 400000
-def seg(s, x, y, w, h, fill, txt, txt_col=NAVY, line=None, dash=False):
-    rect(s, x, y, w, h, fill, line=line, dash=dash)
-    text(s, x + 0.05, y, max(w - 0.1, 0.2), h, [[(t, {"size": 10, "bold": i == 0, "color": txt_col})] for i, t in enumerate(txt)], anchor=MSO_ANCHOR.MIDDLE, align=PP_ALIGN.CENTER)
-for r, (name, d) in enumerate([("Prince", P), ("Princesse", Q)]):
-    y = 3.0 + r * 1.8; h = 0.95; pay = d["dist"] / 2
-    text(rv, 0.73, y, 1.55, h, [[(name, {"size": 15, "bold": True})], [("Objectif : " + num(d["dist"]) + " par an", {"size": 10, "color": MUTED})]], anchor=MSO_ANCHOR.MIDDLE)
-    x = X0
-    for k in range(2):
-        w = pay * SCALE; seg(rv, x, y, w - 0.03, h, AMBER, [f"{k + 1}{'er' if k == 0 else 'e'} versement", num(pay)]); x += w
-    rest = d["liq"] - 2 * pay; w = rest * SCALE
-    seg(rv, x, y, w - 0.03, h, LAMBER, ["Marge", num(rest)]); x += w
-    w = d["inc"] * SCALE
-    seg(rv, x, y, w, h, LTEAL, ["Coupons attendus", "sur 12 mois", num(d["inc"])], line=TEAL, dash=True)
-    xl = X0 + d["dist"] * SCALE
-    ln = rv.shapes.add_connector(1, Inches(xl), Inches(y - 0.22), Inches(xl), Inches(y + h + 0.1)); ln.line.color.rgb = NAVY; ln.line.width = Pt(1.75)
-    text(rv, xl - 1.2, y - 0.45, 2.4, 0.22, [("Besoin 12 mois : " + num(d["dist"]), {"size": 9.5, "bold": True})], align=PP_ALIGN.CENTER)
-    text(rv, X0, y + h + 0.12, 8.4, 0.3, [("Liquidités mises de côté : " + num(d["liq"]) + " = " + f"{d['liq'] / pay:.1f}".replace(".", ",") + " versements semestriels", {"size": 10.5, "color": MUTED})])
-# axis
-ay = 6.65
-rv.shapes.add_connector(1, Inches(X0), Inches(ay), Inches(X0 + W), Inches(ay)).line.color.rgb = LINE
-for v in range(0, 400001, 100000):
-    xx = X0 + v * SCALE
-    rv.shapes.add_connector(1, Inches(xx), Inches(ay), Inches(xx), Inches(ay + 0.06)).line.color.rgb = LINE
-    text(rv, xx - 0.5, ay + 0.08, 1.0, 0.2, [(num(v), {"size": 9, "color": MUTED})], align=PP_ALIGN.CENTER)
-# legend
-lx = 0.73; ly = 7.1
-for fill, line, t in [(AMBER, None, "Liquidités affectées aux versements"), (LAMBER, None, "Marge de liquidités"), (LTEAL, TEAL, "Coupons attendus (non encore encaissés)")]:
-    rect(rv, lx, ly + 0.04, 0.22, 0.16, fill, line=line, dash=line is not None)
-    text(rv, lx + 0.3, ly, 3.0, 0.25, [(t, {"size": 10})]); lx += 3.25
-foot(rv, "Liquidités au 30.11.2026. Coupons contractuels sur 12 mois (obligations, produits structurés, dépôt fiduciaire) ; coupons des produits structurés conditionnels ; dividendes non inclus.", 7.5)
-notes(rv, "Lecture : les liquidités déjà sur les comptes couvrent les deux versements semestriels des 12 prochains mois (2,4 versements pour Prince, 2,6 pour Princesse). Les coupons reconstituent la réserve au fil de l'année.")
-
-bw = new_slide("Meilleures et moins bonnes positions depuis le lancement", "Performance en USD sur la période de détention ; identique dans les deux portefeuilles")
-hdr = ["Position", "Classe", "Perf."]
-best = [["SPDR S&P US Dividend Aristocrats", "Actions", 10.4], ["Polar Capital Biotechnology", "Actions", 10.2], ["iShares Swiss Dividend", "Actions", 9.9], ["Amazon", "Actions", 3.9], ["4,4" + NB + "% Novartis 2031", "Obligations", 1.9]]
-worst = [["iShares MSCI Global Semiconductors", "Actions", -25.8], ["Alphabet A", "Actions", -15.0], ["WisdomTree ETC métaux", "Mat. premières", -12.8], ["Microsoft", "Actions", -12.3], ["iShares MSCI EM IMI", "Actions", -10.8]]
-text(bw, 0.73, 2.55, 5.0, 0.35, [("LES 5 MEILLEURES", {"size": 12, "bold": True, "color": GREEN})])
-table(bw, 0.73, 2.92, 5.0, [2.85, 1.3, 0.85], [hdr] + [[a, b, (pct(c, 1, True), {"color": GREEN, "bold": True})] for a, b, c in best], size=11, rowh=0.4)
-text(bw, 6.01, 2.55, 5.0, 0.35, [("LES 5 MOINS BONNES", {"size": 12, "bold": True, "color": RED})])
-table(bw, 6.01, 2.92, 5.0, [2.85, 1.3, 0.85], [hdr] + [[a, b, (pct(c, 1, True), {"color": RED, "bold": True})] for a, b, c in worst], size=11, rowh=0.4)
-bullet_rows(bw, 0.73, 5.65, 10.28, [
-    ("Les valeurs de revenu et défensives en tête", "Les fonds de dividendes et la santé ont progressé pendant que la technologie reculait : c'est leur rôle dans un portefeuille de revenu."),
-    ("Les pertes sont au cœur de la correction, pas propres au portefeuille", "Technologie liée à l'IA, marchés émergents et or (−12,8" + NB + "% sur la période, comme l'ETC métaux). Ces lignes sont petites : les cinq moins bonnes pèsent ensemble environ 7" + NB + "% du portefeuille.")], gap=1.0)
-
-inc = new_slide("Revenus : les coupons financent déjà près de la moitié de la distribution", "Revenu contractuel annuel, en USD (coupons obligataires, coupons des produits structurés, intérêts fiduciaires)")
-cd = CategoryChartData(); cd.categories = ["Prince", "Princesse", "Total"]
-S = [("Obligations directes", (54334, 36361, 90695)), ("Produits structurés", (41964, 29052, 71016)), ("Dépôt fiduciaire", (6700, 4020, 10720))]
-for n, v in S: cd.add_series(n, v)
-ch = inc.shapes.add_chart(XL_CHART_TYPE.COLUMN_STACKED, Inches(0.73), Inches(2.5), Inches(5.6), Inches(5.0), cd).chart
-ch.has_title = False; ch.font.size = Pt(10); ch.font.color.rgb = NAVY
-ch.has_legend = True; ch.legend.position = XL_LEGEND_POSITION.BOTTOM; ch.legend.include_in_layout = False
-for (n, v), ser, col in zip(S, ch.series, [SLATE, AMBER, TEAL]):
-    ser.format.fill.solid(); ser.format.fill.fore_color.rgb = col
-    for pi, val in enumerate(v):
-        dl = ser.points[pi].data_label; dl.has_text_frame = True; dl.text_frame.text = num(val); dl.position = XL_LABEL_POSITION.CENTER
-        f = dl.text_frame.paragraphs[0].runs[0].font; f.size = Pt(9.5); f.color.rgb = WHITE
-ch.plots[0].gap_width = 70
-va = ch.value_axis; va.visible = False; va.has_major_gridlines = False
-ch.category_axis.format.line.color.rgb = LINE; ch.category_axis.major_tick_mark = XL_TICK_MARK.NONE
-callout(inc, 6.6, 2.5, 4.41, 2.45)
-text(inc, 6.85, 2.65, 4.0, 2.25, [label("Revenus et objectif de distribution"),
-     [("Les coupons couvrent 41" + NB + "% (Prince) et 46" + NB + "% (Princesse) de la distribution nette", {"size": 13, "bold": True, "space": 6})],
-     [("USD 172'431 par an pour un objectif de 400'000. Le solde vient des dividendes et du rendement total du portefeuille.", {"size": 11.5, "color": MUTED, "space": 6})],
-     [("Aucun retrait sur octobre–novembre : les revenus encaissés sont restés sur les comptes.", {"size": 11.5})]])
-bullet_rows(inc, 6.6, 5.15, 4.41, [
-    ("Contractuels", "La correction de novembre n'a réduit aucun coupon."),
-    ("En plus", "Les dividendes des fonds actions distribuants ne figurent pas dans le graphique."),
-    ("Conditionnels", "Les coupons des produits structurés exigent que les actions sous-jacentes restent au-dessus des barrières ; les quatre sont à moins de 3,4" + NB + "% de leur prix d'émission.")], gap=0.8, body=10.5)
+# ---- 3. Revenus et distributions (une seule page)
+rev = new_slide("Vos revenus : la distribution convenue est assurée",
+                "Distribution nette convenue : USD 250'000 par an pour Prince et USD 150'000 pour Princesse, versée en deux fois")
+for i, (name, pay, exp, cash) in enumerate([("Prince", 125000, P["inc"], P["liq"]), ("Princesse", 75000, Q["inc"], Q["liq"])]):
+    x = 0.73 + i * 5.21; w = 5.07
+    card(rev, x, 2.55, w, 3.65)
+    text(rev, x + 0.25, 2.72, w - 0.5, 0.75, [[(name.upper(), {"size": 15, "bold": True})], [("Versement semestriel : USD " + num(pay), {"size": 12, "color": MUTED})]])
+    for j, (lab, amt, sub, place) in enumerate([
+            ("Déjà reçu depuis octobre", "USD [à compléter]", "coupons, dividendes et produits structurés", True),
+            ("Attendu sur les 12 prochains mois", "env. USD " + num(round(exp, -3)), "coupons et intérêts, dividendes en plus", False),
+            ("Cash déjà mis de côté", "USD " + num(cash), "couvre les 2 prochains versements (" + num(2 * pay) + ")", False)]):
+        y = 3.6 + j * 0.85
+        tick(rev, x + 0.25, y + 0.05)
+        text(rev, x + 0.7, y, 2.3, 0.75, [[(lab, {"size": 12, "bold": True})], [(sub, {"size": 10, "color": MUTED})]])
+        if place: rect(rev, x + 3.0, y - 0.02, w - 3.2, 0.42, RGBColor(0xFF, 0xF3, 0xC4))
+        text(rev, x + 3.0, y, w - 3.25, 0.4, [(amt, {"size": 14, "bold": True, "color": RED if place else NAVY})], align=PP_ALIGN.RIGHT)
+callout(rev, 0.73, 6.45, 10.28, 1.0)
+text(rev, 1.0, 6.58, 9.8, 0.8, [[("Les deux versements des 12 prochains mois sont déjà disponibles en cash, sans rien vendre. ", {"size": 12.5, "bold": True}),
+     ("Les revenus qui arrivent ensuite reconstituent cette réserve.", {"size": 12.5, "color": MUTED})]])
+notes(rev, "Déjà reçu : à compléter depuis le relevé des revenus encaissés (coupons, dividendes, produits structurés) du 1.10 au 30.11.2026. Attendu sur 12 mois : coupons contractuels des obligations, des produits structurés (conditionnels) et intérêts du dépôt fiduciaire, d'après l'export de dépôt ; dividendes non inclus. Cash mis de côté : comptes courants et dépôt fiduciaire au 30.11.2026.")
 
 sc = new_slide("Perspectives 2027 : la « Modération » est notre scénario central", "Syz Macro Clock : quatre scénarios pour 2027 et leurs probabilités")
 c2 = hbar(sc, 0.73, 2.5, 5.3, 4.1, ["Modération (scénario central)", "Surchauffe puis récession", "Ralentissement", "Piège stagflationniste"],
@@ -489,20 +432,18 @@ for i, (h, b, p) in enumerate([
 
 cl = new_slide("Conclusion : garder le cap")
 for i, (n, h, b) in enumerate([
-        ("1", "Capital", "−2,1" + NB + "% en deux mois, expliqué par la correction des actions et environ la moitié de la baisse du S&P 500 (−3,9" + NB + "%). Pertes non réalisées, portefeuille positionné pour la reprise."),
-        ("2", "Revenus", "Les deux prochaines distributions semestrielles sont couvertes par les liquidités mises de côté ; les coupons seuls financent près de la moitié de l'objectif annuel de USD 400'000."),
-        ("3", "Positionnement", "Conforme aux directives et à notre vue 2027. Aucun arbitrage proposé.")]):
+        ("1", "Une baisse modérée", "Les marchés ont baissé, le portefeuille aussi (−2,1" + NB + "%), mais les obligations ont amorti le choc. Rien n'a été vendu."),
+        ("2", "Un portefeuille robuste", "Toutes les limites du mandat sont respectées et le portefeuille est positionné pour profiter du rebond."),
+        ("3", "Des revenus au rendez-vous", "Les deux prochains versements semestriels sont déjà disponibles en cash.")]):
     y = 2.15 + i * 1.6
     rect(cl, 0.73, y + 0.05, 0.6, 0.6, AMBER, MSO_SHAPE.OVAL)
     text(cl, 0.73, y + 0.05, 0.6, 0.6, [(n, {"size": 18, "bold": True, "color": WHITE})], anchor=MSO_ANCHOR.MIDDLE, align=PP_ALIGN.CENTER)
     text(cl, 1.55, y, 4.9, 1.45, [[(h, {"size": 15, "bold": True, "space": 4})], [(b, {"size": 12, "color": MUTED})]])
-card(cl, 6.8, 2.15, 4.21, 4.3)
-text(cl, 7.02, 2.38, 3.8, 4.0, [label("Ce que nous surveillons"),
-     [("Barrières des produits structurés (le panier GS / UBS / MS est le plus éloigné de son prix d'émission, −3,4" + NB + "%)", {"size": 11.5, "space": 8})],
-     [("Réserve de liquidités face aux distributions semestrielles", {"size": 11.5, "space": 8})],
-     [("Positions liées à l'IA face aux flux de trésorerie et aux investissements des hyperscalers", {"size": 11.5, "space": 8})],
-     [("Trajectoire de la Fed après la réunion de décembre", {"size": 11.5, "space": 8})],
-     [("Horizon long : deux mois sont trop courts pour juger un portefeuille construit pour générer des revenus sur plusieurs années", {"size": 11.5, "color": MUTED})]])
+callout(cl, 6.8, 2.15, 4.21, 3.1)
+text(cl, 7.08, 2.38, 3.75, 2.8, [label("Notre recommandation"),
+     [("Aucun changement proposé.", {"size": 15, "bold": True, "space": 10})],
+     [("Un peu de patience : deux mois, c'est très court pour un portefeuille construit pour générer des revenus pendant de nombreuses années.", {"size": 12, "space": 10})],
+     [("Nous restons attentifs aux marchés et vous tiendrons informés.", {"size": 12, "color": MUTED})]])
 
 # ================= disclaimer + side texts (layouts / master) =================
 DISC = {
@@ -525,7 +466,7 @@ for part in [prs.slide_master] + list(prs.slide_layouts):
                 t.text = v; break
 
 # ================= order, sanitise, save =================
-order = [cover, km, agenda1, guide, gl, dist, agenda2, markets, ptf, contrib, bw, inc, rv, agenda3, alloc, bonds, eqsec, eqgeo,
+order = [cover, km, agenda1, guide, gl, agenda2, markets, ptf, contrib, rev, agenda3, alloc, bonds, eqsec, eqgeo,
          agenda4, macro, views, sc, th, cl, discl, final]
 lst = prs.slides._sldIdLst
 ids = {s.slide_id: el for s, el in zip(prs.slides, list(lst))}
