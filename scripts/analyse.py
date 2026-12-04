@@ -62,5 +62,5 @@ for name,pos in list(res.items())+[('COMBINED',allp)]:
         print('  cls',c,'MV',round(sum(x['mv'] for x in s)),'P/L vs cost',round(sum(x['mv']-x['cost'] for x in s)))
 pos=list(res.values())[0]
 s=sorted(pos,key=lambda x:x['tw_usd'])
-print('\nperf ranking (Mr P, TW USD %):')
+print('\nperf ranking (first portfolio, TW USD %):')
 for x in s: print(f"{x['tw_usd']:7.2f} {x['contrib'] or 0:6.2f} {x['cls']:5} {x['lastop']} {x['name']}")
