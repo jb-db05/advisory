@@ -1,7 +1,7 @@
 """Merge the year-end review content into the portfolio-management team's Syz report template.
 Usage: python3 build_syz.py <team_report.pptx> <out.pptx>
 """
-import sys, copy
+import sys, copy, os
 from pptx import Presentation
 from pptx.util import Inches, Pt, Emu
 from pptx.dml.color import RGBColor
@@ -100,7 +100,7 @@ def notes(s, t): s.notes_slide.notes_text_frame.text = t
 # ---------------- data ----------------
 # Mme: team performance report ; both: custody export 1.10-30.11.2026
 MRS = dict(v0=4469985, v1=4375979, res=-94006, tw="-2.10%", inc=69433)
-MR = dict(v0=None, v1=6500624 + 14412, res=None, tw=None, inc=102998)  # v1 = positions + accrued interest (custody export)
+MR = dict(v0=6654540, v1=6515036, res=-139503, tw="-2.10%", inc=102998)  # M.: team performance report (screenshots)
 f = lambda n: "{:,.0f}".format(n).replace(",", "'")
 PEND = ("[M. report]", {"fill": PLACE, "color": RED})
 
@@ -115,7 +115,7 @@ for sh in cover.shapes:
     if sh.has_text_frame and sh.text_frame.text.strip() == "Discretionary Balanced USD": set_runs(sh, "Portfolios M. & Mme  |  Discretionary Balanced USD")
 
 ptf.shapes.title.text = "Portfolio as of 30.11.2026 - Mme"
-contrib.shapes.title.text = "Contributions - Mme"
+contrib.shapes.title.text = "Contributions - M. & Mme"
 for sh in list(alloc.shapes):  # unused, hidden Symphony-certificate text boxes with unfilled tokens
     if sh.name.startswith("Symph_"): sh._element.getparent().remove(sh._element)
 for sh in eqsec.placeholders:
@@ -130,9 +130,9 @@ s_.shapes.title.text = "Equity geographical allocation"
 km = new_slide("Two months in: capital dipped with markets, the income kept coming in")
 text(km, 0.73, 1.95, 10.28, 0.5, [("A short period for a long-term income portfolio: the dip comes from equity markets, the coupons do not depend on them.", {"size": 14, "color": MUTED})])
 cards = [
-    ("-2.1%", RED, "Capital, 1 Oct - 30 Nov", "Time-weighted return of portfolio Mme, vs. -3.9% for the S&P 500 and -8.8% for the Nasdaq. Equities -1.8 pts, bonds +0.5 pts. Unrealised: nothing was sold."),
+    ("-2.1%", RED, "Capital, 1 Oct - 30 Nov", "Time-weighted return of each portfolio, vs. -3.9% for the S&P 500 and -8.8% for the Nasdaq. Equities -1.8 pts, bonds +0.5 pts. Unrealised: nothing was sold."),
     ("USD 172k", GREEN, "Contractual income per year", "Coupons and interest due on bonds, structured products and the fiduciary deposit across both accounts (about USD 14.4k a month), before equity and fund dividends."),
-    ("6.2%", NAVY, "Bond yield to maturity", "With a 2.7-year duration, well inside the 4-year limit. Equities are underweight technology and were bought in stages, partly at lower prices."),
+    ("6.1-6.2%", NAVY, "Bond yield to maturity", "With a 2.7-year duration, well inside the 4-year limit. Equities are underweight technology and were bought in stages, partly at lower prices."),
 ]
 for i, (big, col, lab, body) in enumerate(cards):
     x = 0.73 + i * 3.47
@@ -146,21 +146,21 @@ text(km, 1.0, 5.48, 9.8, 1.3, [label("What it means for you"),
 # Household overview
 hh = new_slide("Your two accounts at a glance", "Same strategy, same holdings: portfolio Mme is about two-thirds the size of portfolio M.")
 rows = [["USD", "Value 01.10.2026", "Value 30.11.2026", "Net result", "Performance (TW)", "Contractual income p.a."],
+        ["M.", f(MR["v0"]), f(MR["v1"]), f(MR["res"]), MR["tw"], f(MR["inc"])],
         ["Mme", f(MRS["v0"]), f(MRS["v1"]), f(MRS["res"]), MRS["tw"], f(MRS["inc"])],
-        ["M.", PEND, f(MR["v1"]), PEND, PEND, f(MR["inc"])],
-        ["Household", PEND, f(MRS["v1"] + MR["v1"]), PEND, PEND, f(MRS["inc"] + MR["inc"])]]
+        ["Household", f(MRS["v0"] + MR["v0"]), f(MRS["v1"] + MR["v1"]), f(MRS["res"] + MR["res"]), "-2.10%", f(MRS["inc"] + MR["inc"])]]
 table(hh, 0.73, 2.6, 10.28, [1.5, 1.75, 1.75, 1.6, 1.68, 2.0], rows, size=12, rowh=0.45, bold_last=True)
 card(hh, 0.73, 4.75, 5.0, 2.3)
 text(hh, 0.95, 4.95, 4.6, 2.0, [label("How to read it"),
-     [("Net result = change in value with no deposits or withdrawals over the period (portfolio Mme).", {"size": 11.5, "color": MUTED, "space": 6})],
+     [("Net result = change in value: there were no deposits and no withdrawals in either account over the period.", {"size": 11.5, "color": MUTED, "space": 6})],
      [("Performance (TW) neutralises the timing of flows; it is the figure comparable with markets.", {"size": 11.5, "color": MUTED, "space": 6})],
-     [("Values include accrued interest. M. value from the custody statement; performance from the M. report.", {"size": 11.5, "color": MUTED})]])
+     [("Values include accrued interest. Source: performance reports of both portfolios.", {"size": 11.5, "color": MUTED})]])
 card(hh, 6.01, 4.75, 5.0, 2.3)
 text(hh, 6.23, 4.95, 4.6, 2.0, [label("Allocation, both accounts"),
-     [("Equities 48.4%  |  Fixed income 35.5%", {"size": 13, "bold": True, "space": 4})],
-     [("Other investments 8.1%  |  Liquidity 4.4%  |  Commodities 3.6%", {"size": 13, "bold": True, "space": 8})],
+     [("Equities 48.4-48.5%  |  Fixed income 35.5%", {"size": 13, "bold": True, "space": 4})],
+     [("Other inv. 7.8-8.1%  |  Liquidity 4.4-4.5%  |  Commodities 3.6%", {"size": 13, "bold": True, "space": 8})],
      [("Allocations differ by less than 0.3 points between the accounts, so the allocation pages that follow apply to both.", {"size": 11.5, "color": MUTED})]])
-notes(hh, "Highlighted cells to be filled from the M. performance report.")
+notes(hh, "Figures from the two performance reports (M. and Mme) as of 30.11.2026.")
 
 # Best & worst
 bw = new_slide("Best and worst performers since inception", "Time-weighted return in USD over each holding period; identical in both accounts")
@@ -191,33 +191,34 @@ for ser, col in zip(ch.series, [SLATE, AMBER, TEAL]):
 ch.plots[0].gap_width = 70
 va = ch.value_axis; va.has_major_gridlines = True; va.major_gridlines.format.line.color.rgb = RGBColor(0xE5, 0xE7, 0xEB)
 va.tick_labels.number_format = '#,##0'; va.tick_labels.number_format_is_linked = False; va.format.line.fill.background()
-callout(inc, 6.6, 2.5, 4.41, 1.75, PLACE)
-text(inc, 6.85, 2.65, 4.0, 1.8, [label("Income vs. payments"),
+callout(inc, 6.6, 2.5, 4.41, 2.35, PLACE)
+text(inc, 6.85, 2.65, 4.0, 2.15, [label("Income vs. payments"),
      [("Income due: USD 14.4k a month", {"size": 13, "bold": True, "space": 4})],
      [("(M. 8.6k, Mme 5.8k)", {"size": 11.5, "color": MUTED, "space": 6})],
-     [("Payments to you: USD [to confirm] a month", {"size": 13, "bold": True, "color": RED})]])
-bullet_rows(inc, 6.6, 4.5, 4.41, [
+     [("No withdrawals in either account over the period: the income received has stayed in the accounts.", {"size": 11.5, "space": 6})],
+     [("Planned payments to you: USD [to confirm] a month", {"size": 12, "bold": True, "color": RED})]])
+bullet_rows(inc, 6.6, 5.05, 4.41, [
     ("Contractual", "The November sell-off did not reduce a single coupon."),
     ("On top", "Dividends from the distributing equity funds are not in the chart."),
     ("Conditional", "Structured-product coupons need their underlying stocks above barrier levels; all four are within 3.4% of issue price."),
-], gap=0.97, body=11)
-notes(inc, "Fill the payments line from the cash-flow statement. The Mme report shows no withdrawals between 1.10 and 30.11.2026 - check whether rents were paid from portfolio M. or start later. Structured-product coupons assume coupons are paid (check term sheets for barriers).")
+], gap=0.82, body=11)
+notes(inc, "Fill the planned-payments line. Both performance reports show no deposits and no withdrawals between 1.10 and 30.11.2026. Structured-product coupons assume coupons are paid (check term sheets for barriers).")
 
 # Guidelines check
 gl = new_slide("Your portfolio sits within its guidelines", "Actual allocation vs. the ranges of the Balanced USD mandate")
-rows = [["Asset class", "Range", "Actual", "Status"],
-        ["Liquidity", "0% - 45%", "4.4%", ("Within", {"color": GREEN, "bold": True})],
-        ["Bonds", "25% - 50%", "35.5%", ("Within", {"color": GREEN, "bold": True})],
-        ["Equities", "25% - 60%", "48.4%", ("Within", {"color": GREEN, "bold": True})],
-        ["Other investments", "0% - 20%", "8.1%", ("Within", {"color": GREEN, "bold": True})],
-        ["Commodities", "0% - 10%", "3.6%", ("Within", {"color": GREEN, "bold": True})],
-        ["Bond duration", "max. 4 years", "2.7 years", ("Within", {"color": GREEN, "bold": True})]]
-table(gl, 0.73, 2.55, 6.0, [2.1, 1.45, 1.25, 1.2], rows, size=12, rowh=0.46)
+rows = [["Asset class", "Range", "M.", "Mme", "Status"],
+        ["Liquidity", "0% - 45%", "4.5%", "4.4%", ("Within", {"color": GREEN, "bold": True})],
+        ["Bonds", "25% - 50%", "35.5%", "35.5%", ("Within", {"color": GREEN, "bold": True})],
+        ["Equities", "25% - 60%", "48.5%", "48.4%", ("Within", {"color": GREEN, "bold": True})],
+        ["Other investments", "0% - 20%", "7.8%", "8.1%", ("Within", {"color": GREEN, "bold": True})],
+        ["Commodities", "0% - 10%", "3.6%", "3.6%", ("Within", {"color": GREEN, "bold": True})],
+        ["Bond duration", "max. 4 years", "2.7 yrs", "2.7 yrs", ("Within", {"color": GREEN, "bold": True})]]
+table(gl, 0.73, 2.55, 6.0, [1.95, 1.35, 0.9, 0.9, 0.9], rows, size=12, rowh=0.46)
 callout(gl, 7.05, 2.55, 3.96, 3.22)
 text(gl, 7.3, 2.73, 3.55, 2.95, [label("Balance of capital and income"),
      [("Half of the portfolio is in income assets: bonds, structured products and deposits.", {"size": 12, "color": NAVY, "space": 6})],
      [("The other half, in equities, is the growth engine that protects the capital against inflation over the years.", {"size": 12, "color": MUTED})]])
-text(gl, 0.73, 6.1, 10.28, 0.6, [("Other investments = the four structured products (autocallables on equity baskets). Figures from the Mme report; the M. allocation differs by less than 0.3 points.", {"size": 10, "italic": True, "color": MUTED})])
+text(gl, 0.73, 6.1, 10.28, 0.6, [("Other investments = the four structured products (autocallables on equity baskets). Figures from the M. and Mme performance reports as of 30.11.2026.", {"size": 10, "italic": True, "color": MUTED})])
 
 # Scenarios
 sc = new_slide("2027 outlook: \"Moderation\" is our base case", "Syz Macro Clock: four scenarios for 2027 and their probabilities")
@@ -245,7 +246,7 @@ th = new_slide("2027 themes, and how your portfolio is already positioned")
 themes = [
     ("Earnings broaden beyond AI", "In Q3 the \"other 493\" S&P 500 companies grew earnings faster than the Magnificent 7 (+32.6% vs. +22.6%), a first since 2022.", "Equal-weight S&P 500, dividend funds, technology underweight"),
     ("AI: from spending to returns", "The market now wants proof that AI spending pays: cash flow, not earnings, drove the sell-off.", "Semiconductors, Microsoft, Alphabet kept small and bought partly at lower prices"),
-    ("Carry in quality, short-dated credit", "Yields are attractive but spreads tight: shorter maturities are preferred.", "6.2% yield to maturity, 2.7-year duration, 98% of bonds maturing within 7 years"),
+    ("Carry in quality, short-dated credit", "Yields are attractive but spreads tight: shorter maturities are preferred.", "6.1-6.2% yield to maturity, 2.7-year duration, 98% of bonds maturing within 7 years"),
     ("Dollar and real assets", "The USD is supported near term by rate differentials; gold stays our preferred long-term hedge.", "93% in USD; commodities 3.6%"),
 ]
 for i, (h, b, p) in enumerate(themes):
@@ -272,8 +273,18 @@ text(cl, 7.02, 2.38, 3.8, 4.2, [label("What we keep monitoring"),
      [("Fed path after the December meeting", {"size": 11.5, "space": 8})],
      [("Long-term horizon: two months is too short to judge a portfolio built for income over years", {"size": 11.5, "color": MUTED})]])
 
+def foot(sl, t, y=7.62):
+    text(sl, 0.73, y, 10.28, 0.3, [(t, {"size": 9.5, "italic": True, "color": MUTED})])
+foot(alloc, "Charts: portfolio Mme. Portfolio M.: liquidity 4.5%, fixed income 35.5%, equities 48.5%, commodities 3.6%, other investments 7.8%; currencies identical.", 7.3)
+foot(bonds, "Charts: portfolio Mme (yield to maturity 6.2%). Portfolio M.: yield to maturity 6.1%, duration 2.7 years; country, maturity and rating splits within 0.1 point.", 7.45)
+foot(eqsec, "Portfolio Mme shown. Portfolio M. is within 0.1 point on every sector (materials 6.4%).", 7.7)
+foot(eqgeo, "Portfolio Mme shown. Portfolio M. is within 0.1 point on every region (Pacific 6.0%).", 7.7)
+foot(contrib, "Contributions are identical in both portfolios (M. and Mme reports).", 7.7)
+ptfM = new_slide("Portfolio as of 30.11.2026 - M.")
+ptfM.shapes.add_picture(os.path.join(os.path.dirname(os.path.abspath(__file__)), "mimg", "m_portfolio.png"), Inches(0.72), Inches(2.04), width=Inches(10.28))
+
 new = dict(km=km, hh=hh, bw=bw, inc=inc, gl=gl, sc=sc, th=th, cl=cl)
-order = [cover, km, agenda1, guide, gl, agenda2, markets, hh, ptf, contrib, bw, inc, agenda3, alloc, bonds, eqsec, eqgeo,
+order = [cover, km, agenda1, guide, gl, agenda2, markets, hh, ptfM, ptf, contrib, bw, inc, agenda3, alloc, bonds, eqsec, eqgeo,
          agenda4, macro, views, sc, th, cl, discl, final]
 lst = prs.slides._sldIdLst
 ids = {s.slide_id: el for s, el in zip(prs.slides, list(lst))}
