@@ -54,7 +54,28 @@ Run the scripts; do not rewrite them.
 7. **Hand over** the .pptx (and the PDF from the QC folder if asked), the list of hypothetical
    values, the data sources and dates, and any open points.
 
-## Guideline style: the default look
+## Reference layout: client education (house standard)
+
+The reference deck is the DECU EUR/USD explainer: photo cover, 2-5 content slides, each
+with the template title (regular weight) and one subtitle line, **cards with gradient icons
+on the left and one chart card on the right**, a source line at the foot.
+
+```python
+d = AdvancedDeck()
+d.photo_cover("Product in two pages", "Education · topic · December 2026")
+s = d.ref_slide("A message title", "Topic · what the slide shows · illustrative")
+d.steps(s, [(icon, title, body)] * 3, x=d.REF_LX, y=d.REF_TOP, w=d.REF_LW, h=0.95, gap=0.16)
+d.mini_cards(s, [(icon, title, body), (icon, title, body)], y=6.07)
+x, y, w, h = d.ref_chart_card(s, "Chart title", icon="show_chart")
+d.xy_chart(s, x, y, w, h, ...)          # or date_chart / bar_chart_adv / ring + legend_list
+d.footnote(s, "Source ..."); d.disclaimer(); d.closing()
+```
+
+Left column alternatives: `scenarios` (2 outcome cards) + `kpi_list` (3 rows). Cards are clean
+by default: white, fine `E3E7EE` border, faint neutral shadow, **no orange halo**
+(`CARD_GLOW = True` restores the old glow). Charts keep the legend at the bottom.
+
+## Guideline style (section dividers, figures on white)
 
 From the Syz Visual Guidelines (section dividers p.31, data display p.34, buttons p.38,
 PowerPoint best practice p.42). **Smooth, not boxy:** at most one glow box per slide, figures

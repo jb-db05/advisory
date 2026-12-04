@@ -100,6 +100,8 @@ class AdvancedDeck(Deck):  # noqa: F811 (redefined below with SyzStyle)
     LEFT, WIDTH, RIGHT = 0.60, 10.49, 11.09
     BOTTOM, FOOT = 7.49, 7.60
     GAP = 0.18
+    CARD_GLOW = False          # True brings back the soft orange / blue halo
+    CARD_LINE = "E3E7EE"       # card border
 
     # ------------------------------------------------------------ helpers
     def top_in(self, slide) -> float:
@@ -138,8 +140,25 @@ class AdvancedDeck(Deck):  # noqa: F811 (redefined below with SyzStyle)
         shp.shadow.inherit = False
         shp.fill.solid()
         shp.fill.fore_color.rgb = _rgb(fill)
-        shp.line.fill.background()
-        soft_shadow(shp, colour=TONES.get(tone, TONES["orange"])[1], alpha=0.28)
+        if self.CARD_GLOW:
+            shp.line.fill.background()
+            soft_shadow(shp, colour=TONES.get(tone, TONES["orange"])[1], alpha=0.28)
+        else:
+            # Clean card (default): fine cool-grey border and a barely-there neutral
+            # shadow. No orange halo: crisper and more elegant on screen and in print.
+            shp.line.color.rgb = _rgb(self.CARD_LINE)
+            shp.line.width = Pt(0.75)
+            sp = shp._element.spPr
+            for old_ in sp.findall(qn("a:effectLst")):
+                sp.remove(old_)
+            eff = sp.makeelement(qn("a:effectLst"), {})
+            sh = eff.makeelement(qn("a:outerShdw"), {"blurRad": str(8 * 12700), "dist": str(int(1.5 * 12700)),
+                                                     "dir": "5400000", "algn": "t", "rotWithShape": "0"})
+            c = sh.makeelement(qn("a:srgbClr"), {"val": T.SPACE_BLUE})
+            c.append(c.makeelement(qn("a:alpha"), {"val": "7000"}))
+            sh.append(c)
+            eff.append(sh)
+            sp.append(eff)
         return shp
 
     def icon_card(self, slide, x, y, w, h, icon, title, body=None, tone="orange",
@@ -424,6 +443,76 @@ class SyzStyle:
     NAME = ""                     # deck name for the footer, e.g. "CRASH PROTECTION"
     SOFT_GRID = "E9ECF2"
 
+    # ---------------------------------------------------------- reference layout
+    # The house educational layout (reference: the DECU EUR/USD explainer): photo
+    # cover, template title in its own regular style, one subtitle line, cards with
+    # gradient icons on the left (x 0.60, w 5.00), ONE chart card on the right
+    # (x 5.90, w 5.19), source line at the foot. Two to five content slides.
+    REF_TOP, REF_BOTTOM = 2.70, 7.12
+    REF_LX, REF_LW, REF_RX, REF_RW = 0.60, 5.00, 5.90, 5.19
+
+    def photo_cover(self, title, line=None, image=None):
+        """Template 'Cover Slide 2': photo right, logo top left, a small line
+        (topic · audience · date) above a regular-weight title."""
+        slide = self._slide("Cover Slide 2")
+        img = Path(image) if image else SKILL / "assets" / "cover_photo.jpg"
+        for ph in slide.placeholders:
+            idx = ph.placeholder_format.idx
+            if idx == 14 and img.exists():
+                ph.insert_picture(str(img))
+            elif idx == 13:
+                if line:
+                    ph.text_frame.text = line
+                else:
+                    ph._element.getparent().remove(ph._element)
+        r = slide.shapes.title.text_frame.paragraphs[0].add_run()
+        r.text = title
+        r.font.bold = False
+        return slide
+
+    def ref_slide(self, title, subtitle=None):
+        """Content slide in the reference style: the template title (regular weight,
+        template size and colour, may wrap to two lines) and a 12 pt subtitle line,
+        e.g. 'Topic · what the slide shows · illustrative'. Content from REF_TOP."""
+        slide = self._slide("Title")
+        tf = slide.shapes.title.text_frame
+        tf.word_wrap = True
+        tf._txBody.bodyPr.set("anchor", "b")          # sits on the subtitle, as in the reference
+        r = tf.paragraphs[0].add_run()
+        r.text = title
+        r.font.bold = False
+        for ph in slide.placeholders:
+            if ph.placeholder_format.idx == 14:
+                if subtitle:
+                    rr = ph.text_frame.paragraphs[0].add_run()
+                    rr.text = subtitle
+                    rr.font.size = Pt(12)
+                    rr.font.bold = False
+                    rr.font.name = "Nunito SemiBold"
+                    rr.font.color.rgb = _rgb(BODY_INK)
+                else:
+                    ph._element.getparent().remove(ph._element)
+        slide._syz_top = self.REF_TOP
+        return slide
+
+    def mini_cards(self, slide, items, y, x=None, w=None, h=1.05):
+        """Two small cards side by side under the left column: [(icon, title, body), ...]."""
+        x = self.REF_LX if x is None else x
+        w = self.REF_LW if w is None else w
+        for k, ((cx, cw), (ic, title, body)) in enumerate(zip(self.cols(len(items), x, w, gap=0.2), items)):
+            self.card(slide, cx, y, cw, h, "orange")
+            self.icon(slide, ic, cx + 0.15, y + (h - 0.5) / 2, 0.5, "c")
+            self.text(slide, cx + 0.75, y + 0.08, cw - 0.85, h - 0.16,
+                      [(title, {"size": 11, "colour": RUST, "bold": True, "font": F_XB}),
+                       (body, {"size": 10})], 10, anchor="m", autofit_min=8, space_after=2)
+        return y + h
+
+    def ref_chart_card(self, slide, title, icon="show_chart", y=None, h=None):
+        """The right-hand chart card of the reference layout; returns the chart area."""
+        y = self.REF_TOP if y is None else y
+        h = (self.REF_BOTTOM - y) if h is None else h
+        return self.chart_card(slide, self.REF_RX, y, self.REF_RW, h, title, icon=icon, tone="orange")
+
     # ---------------------------------------------------------- scaffold
     def page(self, title, subtitle=None, section=None):
         """Content slide in the guideline style: big orange gradient title,
@@ -559,6 +648,24 @@ class SyzStyle:
                 ln.line.width = Pt(0.75)
         return y + h
 
+    def figure_stack(self, slide, items, x, y, w, h_each=1.45, fig_size=30, align="l"):
+        """A column of big figures on white, label under each, hairline between.
+        Sits beside a chart. items: [(figure, label, colour or None), ...]."""
+        for i, it in enumerate(items):
+            fig, lab = it[:2]
+            col = it[2] if len(it) > 2 and it[2] else T.SPACE_BLUE
+            yy = y + i * h_each
+            if i:
+                ln = slide.shapes.add_connector(1, I(x), I(yy), I(x + w), I(yy))
+                ln.line.color.rgb = _rgb(HAIRLINE)
+                ln.line.width = Pt(0.75)
+            fh = fig_size / 72 * 1.3
+            self.text(slide, x, yy + 0.18, w, fh, [fig], fig_size, col, bold=True, align=align,
+                      anchor="m", autofit_min=16)
+            self.text(slide, x, yy + 0.2 + fh, w, h_each - fh - 0.25, [lab], 10.5, MUTED_INK,
+                      align=align, autofit_min=8)
+        return y + len(items) * h_each
+
     def flow(self, slide, items, y, x=None, w=None, icon_size=0.7, body_h=0.9, line=True, numbered=True):
         """Horizontal process without boxes: gradient icon buttons on a hairline,
         small number, bold title, one short line. [(icon, title, body), ...]."""
@@ -658,13 +765,49 @@ class SyzStyle:
                           autofit_min=7.5)
         return gf
 
+    # ---------------------------------------------------------- clean table
+    def data_table(self, slide, header, rows, x=None, y=None, w=None, first_col_labels=True,
+                   first_col_share=0.32, align_values="c"):
+        """syz.compose data_table with only horizontal rules: every cell gets explicit
+        'no line' left / right / top borders (some viewers otherwise draw a black grid),
+        a wider label column and centred figures."""
+        kw = {k: v for k, v in (("x", x), ("y", y), ("w", w)) if v is not None}
+        end = Deck.data_table(self, slide, header, rows, first_col_labels=first_col_labels, **kw)
+        tbl = [sh for sh in slide.shapes if sh.has_table][-1].table
+        total = sum(c.width for c in tbl.columns)
+        n = len(tbl.columns)
+        if n > 1:
+            tbl.columns[0].width = Emu(int(total * first_col_share))
+            for c in range(1, n):
+                tbl.columns[c].width = Emu(int(total * (1 - first_col_share) / (n - 1)))
+        al = {"l": PP_ALIGN.LEFT, "c": PP_ALIGN.CENTER, "r": PP_ALIGN.RIGHT}[align_values]
+        for r, row in enumerate(tbl.rows):
+            for c, cell in enumerate(row.cells):
+                pr = cell._tc.get_or_add_tcPr()
+                keep = {}
+                for tag in ("a:lnL", "a:lnR", "a:lnT", "a:lnB"):
+                    el = pr.find(qn(tag))
+                    if el is not None:
+                        pr.remove(el)
+                        keep[tag] = el
+                for i, tag in enumerate(("a:lnL", "a:lnR", "a:lnT", "a:lnB")):
+                    el = keep.get(tag) if tag in ("a:lnT", "a:lnB") else None
+                    if el is None:
+                        el = pr.makeelement(qn(tag), {"w": "0"})
+                        el.append(el.makeelement(qn("a:noFill"), {}))
+                    pr.insert(i, el)
+                if c:
+                    for p_ in cell.text_frame.paragraphs:
+                        p_.alignment = al
+        return end
+
     # ---------------------------------------------------------- lighter charts
     def _style_chart(self, chart, legend=True, x_fmt=None, y_fmt=None):
-        """Quiet axes: no value-axis line, very light gridlines, legend on top."""
+        """Quiet axes: no value-axis line, very light gridlines, legend at the bottom."""
         chart.has_title = False
         chart.has_legend = legend
         if legend:
-            chart.legend.position = XL_LEGEND_POSITION.TOP
+            chart.legend.position = XL_LEGEND_POSITION.BOTTOM
             chart.legend.include_in_layout = False
             chart.legend.font.size = Pt(9.5)
             chart.legend.font.name = F
@@ -687,7 +830,165 @@ class SyzStyle:
         chart.value_axis.major_gridlines.format.line.width = Pt(0.5)
 
 
-class AdvancedDeck(SyzStyle, AdvancedDeck):   # noqa: F811
+# ---------------------------------------------------------------- minimal (portfolio template)
+# The look of the Syz portfolio review decks: template photo cover and agenda,
+# navy statement titles with a short grey subtitle, content straight on white,
+# small gradient icons as accents, thin orange rules instead of boxes. This is
+# the default for client education and high-level decks: minimalist, clear,
+# elegant. Rules: <= ~35 words of body per slide, one idea per slide, no cards,
+# at most 3 colours (navy, orange, one secondary).
+
+COVER_PHOTO = SKILL / "assets" / "cover_photo.jpg"
+
+
+class Minimal:
+    def classic_cover(self, title, intro=""):
+        """Portfolio-review cover: logo, small intro line, navy title, template photo right.
+        title may hold a line break: 'Structured Products\nPortfolio Review'."""
+        slide = self._slide("Cover Slide 2")
+        self._fill_placeholder_picture(slide, 14, COVER_PHOTO)
+        tf = slide.shapes.title.text_frame
+        tf.word_wrap = True
+        for k, line in enumerate(title.split("\n")):
+            p = tf.paragraphs[0] if k == 0 else tf.add_paragraph()
+            r = p.add_run()
+            r.text = line
+            r.font.size = Pt(22)
+            r.font.name = F
+            r.font.color.rgb = _rgb(T.SPACE_BLUE)
+        for ph in slide.placeholders:
+            if ph.placeholder_format.idx == 13:
+                if intro:
+                    r = ph.text_frame.paragraphs[0].add_run()
+                    r.text = intro
+                    r.font.size = Pt(10)
+                    r.font.color.rgb = _rgb(MUTED_INK)
+                else:
+                    ph._element.getparent().remove(ph._element)
+        return slide
+
+    def classic_agenda(self, items, current=None):
+        return self.agenda(items, current=current, image=COVER_PHOTO)
+
+    def slide(self, title, subtitle=None):
+        """Navy statement title (one line), short grey subtitle. Content from top_in(slide)."""
+        s = self.content(title, standfirst=subtitle)
+        for ph in s.placeholders:
+            if ph.placeholder_format.idx == 14 and subtitle:
+                for r in ph.text_frame.paragraphs[0].runs:
+                    r.font.size = Pt(12)
+                    r.font.color.rgb = _rgb(MUTED_INK)
+                    r.font.name = F
+        s._syz_top = 2.55 if subtitle else 2.1
+        return s
+
+    def rule(self, slide, x, y, w=0.45, h=0.04):
+        """Short Tiger -> Mango accent rule: the only ornament on a minimal page."""
+        r = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, I(x), I(y), I(w), I(h))
+        r.shadow.inherit = False
+        gradient_fill(r, [(0.0, T.TIGER_ORANGE), (1.0, T.MANGO_AMBER)], angle=0)
+        return r
+
+    def figures(self, slide, items, y, x=None, w=None, size=30, label_h=0.55, gap=0.35):
+        """Key figures, left-aligned editorial style: accent rule, optional small icon,
+        big figure, grey label. [(icon or None, figure, label[, colour]), ...]."""
+        cols = self.cols(len(items), x, w, gap=gap)
+        fig_h = size / 72 * 1.3
+        for (cx, cw), it in zip(cols, items):
+            ic, fig, lab = it[:3]
+            col = it[3] if len(it) > 3 and it[3] else T.SPACE_BLUE
+            self.rule(slide, cx, y)
+            yy = y + 0.2
+            if ic:
+                self.icon(slide, ic, cx, yy, 0.34, "g")
+                yy += 0.44
+            self.text(slide, cx, yy, cw, fig_h, [fig], size, col, bold=True, anchor="m", autofit_min=14)
+            self.text(slide, cx, yy + fig_h, cw, label_h, [lab], 10.5, MUTED_INK, autofit_min=8)
+        return y + 0.2 + (0.44 if any(it[0] for it in items) else 0) + fig_h + label_h
+
+    def points(self, slide, items, y, x=None, w=None, body_h=1.0, gap=0.45):
+        """Ideas side by side, no boxes: small gradient icon, bold navy heading,
+        one or two grey lines. [(icon, heading, body), ...]."""
+        cols = self.cols(len(items), x, w, gap=gap)
+        for (cx, cw), (ic, head, body) in zip(cols, items):
+            self.icon(slide, ic, cx, y, 0.46, "g")
+            self.text(slide, cx, y + 0.62, cw, 0.36, [head], 13, T.SPACE_BLUE, bold=True, autofit_min=10)
+            if body:
+                self.text(slide, cx, y + 1.0, cw, body_h, [body], 10.5, MUTED_INK, autofit_min=8)
+        return y + 1.0 + body_h
+
+    def note(self, slide, text, y, x=None, w=None, h=0.5):
+        """The take-away: thin orange bar and one navy sentence. Once per slide at most."""
+        x = self.LEFT if x is None else x
+        w = self.WIDTH if w is None else w
+        bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, I(x), I(y), I(0.05), I(h))
+        bar.shadow.inherit = False
+        gradient_fill(bar, [(0.0, T.TIGER_ORANGE), (1.0, T.MANGO_AMBER)], angle=90)
+        self.text(slide, x + 0.22, y, w - 0.22, h, [text], 13, T.SPACE_BLUE, anchor="m",
+                  font="Nunito SemiBold", autofit_min=10)
+        return y + h
+
+    def ring(self, slide, items, x, y, d, centre="", sub="", hole=86):
+        """Thin allocation ring drawn with block arcs (renders the same everywhere).
+        items: [(label, value, note, colour), ...]."""
+        total = float(sum(it[1] for it in items))
+        ang = 270.0
+        for it in items:
+            sweep = 360.0 * it[1] / total
+            a = slide.shapes.add_shape(MSO_SHAPE.BLOCK_ARC, I(x), I(y), I(d), I(d))
+            a.shadow.inherit = False
+            a.adjustments[0] = ((ang + 0.8) % 360) * 0.6
+            a.adjustments[1] = ((ang + sweep - 0.8) % 360) * 0.6
+            a.adjustments[2] = (100 - hole) / 200.0
+            a.fill.solid()
+            a.fill.fore_color.rgb = _rgb(it[3])
+            a.line.fill.background()
+            ang += sweep
+        if centre:
+            self.text(slide, x + d * 0.15, y + d * 0.33, d * 0.7, d * 0.2, [centre], 26, T.SPACE_BLUE,
+                      bold=True, align="c", anchor="m")
+        if sub:
+            self.text(slide, x + d * 0.15, y + d * 0.53, d * 0.7, d * 0.16, [sub], 10, MUTED_INK, align="c")
+
+    def legend_list(self, slide, items, x, y, w, row_h=0.72, fmt="{:.0%}"):
+        """Vertical legend for a ring: colour square, navy label, grey note, value right,
+        hairline between rows."""
+        for k, (lab, val, note, col) in enumerate(items):
+            yy = y + k * row_h
+            sq = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, I(x), I(yy + 0.1), I(0.14), I(0.14))
+            sq.shadow.inherit = False
+            sq.fill.solid()
+            sq.fill.fore_color.rgb = _rgb(col)
+            sq.line.fill.background()
+            self.text(slide, x + 0.3, yy, w - 1.3, 0.32, [lab], 12, T.SPACE_BLUE, bold=True, anchor="m")
+            if note:
+                self.text(slide, x + 0.3, yy + 0.3, w - 1.3, 0.3, [note], 10, MUTED_INK)
+            self.text(slide, x + w - 1.0, yy, 1.0, 0.32, [fmt.format(val)], 16, col if col != T.GOLD_YELLOW else RUST,
+                      bold=True, align="r", anchor="m")
+            if k < len(items) - 1:
+                ln = slide.shapes.add_connector(1, I(x), I(yy + row_h - 0.07), I(x + w), I(yy + row_h - 0.07))
+                ln.line.color.rgb = _rgb(HAIRLINE)
+                ln.line.width = Pt(0.5)
+        return y + len(items) * row_h
+
+    def timeline_min(self, slide, items, y, x=None, w=None):
+        """Hairline timeline, small orange dots, navy date above, grey line below."""
+        x = self.LEFT if x is None else x
+        w = self.WIDTH if w is None else w
+        cols = self.cols(len(items), x, w, gap=0.3)
+        ln = slide.shapes.add_connector(1, I(x), I(y), I(x + w), I(y))
+        ln.line.color.rgb = _rgb(HAIRLINE)
+        ln.line.width = Pt(1)
+        for k, ((cx, cw), (dt, txt)) in enumerate(zip(cols, items)):
+            dot = slide.shapes.add_shape(MSO_SHAPE.OVAL, I(cx), I(y - 0.07), I(0.14), I(0.14))
+            dot.shadow.inherit = False
+            gradient_fill(dot, [(0.0, T.TIGER_ORANGE), (1.0, T.MANGO_AMBER)], angle=45)
+            self.text(slide, cx, y - 0.5, cw, 0.34, [dt], 12, T.SPACE_BLUE, bold=True, anchor="b")
+            self.text(slide, cx, y + 0.2, cw, 0.9, [txt], 10.5, MUTED_INK, autofit_min=8)
+        return y + 1.1
+
+
+class AdvancedDeck(Minimal, SyzStyle, AdvancedDeck):   # noqa: F811
     """AdvancedDeck with the guideline style on top. AdvancedDeck(name="DECK NAME")
     puts the name in the spaced footer of every page()."""
 
