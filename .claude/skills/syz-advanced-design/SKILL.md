@@ -120,6 +120,7 @@ never more than one card group per slide.
 | `xy_chart(...)` | payoff / profile lines, dashed verticals (strike) |
 | `date_chart(...)` | price history with flat reference lines (strike, barrier) |
 | `bar_chart_adv(...)` | columns or bars with labels |
+| `waterfall(s, x, y, w, h, [(label, contribution)])` | contribution breakdown (scenario attribution), positive green, negative orange, total navy |
 | `gradient_callout(s, text, title=, icon=)` | the strong orange box, once per slide at most |
 | `label(s, x, y, text, icon)` | small orange caps label over a block |
 | `text(s, x, y, w, h, lines, size, ...)` | text box; lines may be `(text, {size, colour, bold})` |

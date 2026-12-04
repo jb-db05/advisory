@@ -362,6 +362,83 @@ class AdvancedDeck(Deck):  # noqa: F811 (redefined below with SyzStyle)
                            y_range=y_range, x_major=major, legend=legend)
         return gf
 
+    def waterfall(self, slide, x, y, w, h, steps, total_label="Total", y_fmt="0%",
+                  pos=T.MINT_GREEN if hasattr(T, "MINT_GREEN") else "3BAF90", neg=T.TIGER_ORANGE,
+                  tot=T.SPACE_BLUE):
+        """Native waterfall (stacked columns over an invisible base): steps =
+        [(label, contribution), ...]; the last column is the total."""
+        cats, base, up, down, total = [], [], [], [], []
+        run = 0.0
+        for lab, v in steps:
+            lo, hi = sorted((run, run + v))
+            cats.append(lab)
+            if lo < 0 < hi:                      # crosses zero: split around the axis
+                base.append(0.0)
+                up.append(hi)
+                down.append(lo)
+            elif hi <= 0:
+                base.append(hi)
+                up.append(0.0)
+                down.append(lo - hi)
+            else:
+                base.append(lo)
+                up.append(hi - lo)
+                down.append(0.0)
+            total.append(0.0)
+            run += v
+        cats.append(total_label)
+        base.append(0.0)
+        up.append(0.0)
+        down.append(0.0)
+        total.append(run)
+        # colour each step by sign: positive steps in `pos`, negative in `neg`
+        data = CategoryChartData()
+        data.categories = cats
+        data.add_series("base", base)
+        data.add_series("up", up)
+        data.add_series("down", down)
+        data.add_series("total", total)
+        gf = slide.shapes.add_chart(XL_CHART_TYPE.COLUMN_STACKED, I(x), I(y), I(w), I(h), data)
+        ch = gf.chart
+        self._style_chart(ch, False, None, y_fmt)
+        plot = ch.plots[0]
+        plot.gap_width = 55
+        plot.overlap = 100
+        sers = list(plot.series)
+        sers[0].format.fill.background()
+        sers[0].format.line.fill.background()
+        signs = [v for _, v in steps] + [run]
+        for k, sr in enumerate(sers[1:], start=1):
+            sr.format.fill.solid()
+            sr.format.fill.fore_color.rgb = _rgb(tot if k == 3 else pos)
+            sr.format.line.fill.background()
+        for i, v in enumerate(signs[:-1]):
+            for sr in (sers[1], sers[2]):
+                pt = sr.points[i]
+                pt.format.fill.solid()
+                pt.format.fill.fore_color.rgb = _rgb(pos if v >= 0 else neg)
+        # one value label per column, on the visible segment
+        from pptx.enum.chart import XL_LABEL_POSITION
+        vals = [v for _, v in steps] + [run]
+        for i, v in enumerate(vals):
+            sr = sers[3] if i == len(vals) - 1 else (sers[1] if up[i] else sers[2])
+            dl = sr.points[i].data_label
+            dl.has_text_frame = True
+            dl.text_frame.text = (f"{v:+.1%}" if i < len(vals) - 1 else f"{v:+.1%}").replace("-", "−")
+            dl.position = XL_LABEL_POSITION.INSIDE_END if abs(v) > 0.03 else XL_LABEL_POSITION.CENTER
+            r = dl.text_frame.paragraphs[0].runs[0]
+            r.font.size = Pt(8.5)
+            r.font.bold = True
+            r.font.name = F
+            r.font.color.rgb = _rgb(T.WHITE if abs(v) > 0.03 else T.SPACE_BLUE)
+        lo = min(min(b, b + d) for b, d in zip(base, down))
+        lo = min(lo, run, 0)
+        hi = max(max(b + u for b, u in zip(base, up)), run, 0)
+        rng = _nice_range(lo - (hi - lo) * 0.08, hi + (hi - lo) * 0.12)
+        ch.value_axis.minimum_scale, ch.value_axis.maximum_scale = rng
+        ch.category_axis.tick_labels.font.size = Pt(8.5)
+        return gf, signs
+
     def bar_chart_adv(self, slide, x, y, w, h, categories, series, y_fmt="0%",
                       colours=None, labels=True, horizontal=False, legend=None):
         """series: {name: values}. Palette order from tokens.CHART_SERIES unless colours given."""
