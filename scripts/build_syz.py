@@ -98,11 +98,11 @@ def table(s, x, y, w, colw, rows, head_fill=NAVY, size=11, rowh=0.36, bold_last=
 def notes(s, t): s.notes_slide.notes_text_frame.text = t
 
 # ---------------- data ----------------
-# Mrs P.: team report (Report_mrs_p_d_2026_11_30) ; both: custody export 1.10-30.11.2026
+# Mme: team performance report ; both: custody export 1.10-30.11.2026
 MRS = dict(v0=4469985, v1=4375979, res=-94006, tw="-2.10%", inc=69433)
 MR = dict(v0=None, v1=6500624 + 14412, res=None, tw=None, inc=102998)  # v1 = positions + accrued interest (custody export)
 f = lambda n: "{:,.0f}".format(n).replace(",", "'")
-PEND = ("[Mr P. report]", {"fill": PLACE, "color": RED})
+PEND = ("[M. report]", {"fill": PLACE, "color": RED})
 
 # ---------------- edits to the team's slides ----------------
 cover, agenda1, guide, agenda2, markets, ptf, contrib, agenda3, alloc, bonds, eqsec, eqgeo, agenda4, macro, views, discl, final = orig
@@ -112,10 +112,10 @@ def set_runs(shape, new):
     for r in p.runs[1:]: r._r.getparent().remove(r._r)
 for sh in cover.shapes:
     if sh.has_text_frame and sh.text_frame.text.strip() == "Performance report": set_runs(sh, "Year-end portfolio review")
-    if sh.has_text_frame and sh.text_frame.text.strip() == "Discretionary Balanced USD": set_runs(sh, "Mr & Mrs P.  |  Discretionary Balanced USD")
+    if sh.has_text_frame and sh.text_frame.text.strip() == "Discretionary Balanced USD": set_runs(sh, "Portfolios M. & Mme  |  Discretionary Balanced USD")
 
-ptf.shapes.title.text = "Portfolio as of 30.11.2026 - Mrs P."
-contrib.shapes.title.text = "Contributions - Mrs P."
+ptf.shapes.title.text = "Portfolio as of 30.11.2026 - Mme"
+contrib.shapes.title.text = "Contributions - Mme"
 for sh in list(alloc.shapes):  # unused, hidden Symphony-certificate text boxes with unfilled tokens
     if sh.name.startswith("Symph_"): sh._element.getparent().remove(sh._element)
 for sh in eqsec.placeholders:
@@ -130,7 +130,7 @@ s_.shapes.title.text = "Equity geographical allocation"
 km = new_slide("Two months in: capital dipped with markets, the income kept coming in")
 text(km, 0.73, 1.95, 10.28, 0.5, [("A short period for a long-term income portfolio: the dip comes from equity markets, the coupons do not depend on them.", {"size": 14, "color": MUTED})])
 cards = [
-    ("-2.1%", RED, "Capital, 1 Oct - 30 Nov", "Time-weighted return of Mrs P.'s account, vs. -3.9% for the S&P 500 and -8.8% for the Nasdaq. Equities -1.8 pts, bonds +0.5 pts. Unrealised: nothing was sold."),
+    ("-2.1%", RED, "Capital, 1 Oct - 30 Nov", "Time-weighted return of portfolio Mme, vs. -3.9% for the S&P 500 and -8.8% for the Nasdaq. Equities -1.8 pts, bonds +0.5 pts. Unrealised: nothing was sold."),
     ("USD 172k", GREEN, "Contractual income per year", "Coupons and interest due on bonds, structured products and the fiduciary deposit across both accounts (about USD 14.4k a month), before equity and fund dividends."),
     ("6.2%", NAVY, "Bond yield to maturity", "With a 2.7-year duration, well inside the 4-year limit. Equities are underweight technology and were bought in stages, partly at lower prices."),
 ]
@@ -144,23 +144,23 @@ text(km, 1.0, 5.48, 9.8, 1.3, [label("What it means for you"),
      [("The portfolio is within its guidelines, its income is contractual, and our 2027 base case (\"Moderation\") supports staying invested. Short-term price swings are the cost of the long-term growth the equity part provides.", {"size": 12, "color": MUTED})]])
 
 # Household overview
-hh = new_slide("Your two accounts at a glance", "Same strategy, same holdings: Mrs P.'s account is about two-thirds the size of Mr P.'s")
+hh = new_slide("Your two accounts at a glance", "Same strategy, same holdings: portfolio Mme is about two-thirds the size of portfolio M.")
 rows = [["USD", "Value 01.10.2026", "Value 30.11.2026", "Net result", "Performance (TW)", "Contractual income p.a."],
-        ["Mrs P.", f(MRS["v0"]), f(MRS["v1"]), f(MRS["res"]), MRS["tw"], f(MRS["inc"])],
-        ["Mr P.", PEND, f(MR["v1"]), PEND, PEND, f(MR["inc"])],
+        ["Mme", f(MRS["v0"]), f(MRS["v1"]), f(MRS["res"]), MRS["tw"], f(MRS["inc"])],
+        ["M.", PEND, f(MR["v1"]), PEND, PEND, f(MR["inc"])],
         ["Household", PEND, f(MRS["v1"] + MR["v1"]), PEND, PEND, f(MRS["inc"] + MR["inc"])]]
 table(hh, 0.73, 2.6, 10.28, [1.5, 1.75, 1.75, 1.6, 1.68, 2.0], rows, size=12, rowh=0.45, bold_last=True)
 card(hh, 0.73, 4.75, 5.0, 2.3)
 text(hh, 0.95, 4.95, 4.6, 2.0, [label("How to read it"),
-     [("Net result = change in value with no deposits or withdrawals over the period (Mrs P.).", {"size": 11.5, "color": MUTED, "space": 6})],
+     [("Net result = change in value with no deposits or withdrawals over the period (portfolio Mme).", {"size": 11.5, "color": MUTED, "space": 6})],
      [("Performance (TW) neutralises the timing of flows; it is the figure comparable with markets.", {"size": 11.5, "color": MUTED, "space": 6})],
-     [("Values include accrued interest. Mr P. value from the custody statement; performance from his report.", {"size": 11.5, "color": MUTED})]])
+     [("Values include accrued interest. M. value from the custody statement; performance from the M. report.", {"size": 11.5, "color": MUTED})]])
 card(hh, 6.01, 4.75, 5.0, 2.3)
 text(hh, 6.23, 4.95, 4.6, 2.0, [label("Allocation, both accounts"),
      [("Equities 48.4%  |  Fixed income 35.5%", {"size": 13, "bold": True, "space": 4})],
      [("Other investments 8.1%  |  Liquidity 4.4%  |  Commodities 3.6%", {"size": 13, "bold": True, "space": 8})],
      [("Allocations differ by less than 0.3 points between the accounts, so the allocation pages that follow apply to both.", {"size": 11.5, "color": MUTED})]])
-notes(hh, "Pink cells to be filled from Mr P.'s performance report.")
+notes(hh, "Highlighted cells to be filled from the M. performance report.")
 
 # Best & worst
 bw = new_slide("Best and worst performers since inception", "Time-weighted return in USD over each holding period; identical in both accounts")
@@ -178,7 +178,7 @@ bullet_rows(bw, 0.73, 5.65, 10.28, [
 
 # Income
 inc = new_slide("Income: coupons keep coming whatever prices do", "Contractual income per year, USD (bond coupons, structured-product coupons, fiduciary interest)")
-cd = CategoryChartData(); cd.categories = ["Mr P.", "Mrs P.", "Household"]
+cd = CategoryChartData(); cd.categories = ["M.", "Mme", "Household"]
 cd.add_series("Direct bonds", (54334, 36361, 90695))
 cd.add_series("Structured products", (41964, 29052, 71016))
 cd.add_series("Fiduciary deposit", (6700, 4020, 10720))
@@ -194,14 +194,14 @@ va.tick_labels.number_format = '#,##0'; va.tick_labels.number_format_is_linked =
 callout(inc, 6.6, 2.5, 4.41, 1.75, PLACE)
 text(inc, 6.85, 2.65, 4.0, 1.8, [label("Income vs. payments"),
      [("Income due: USD 14.4k a month", {"size": 13, "bold": True, "space": 4})],
-     [("(Mr P. 8.6k, Mrs P. 5.8k)", {"size": 11.5, "color": MUTED, "space": 6})],
+     [("(M. 8.6k, Mme 5.8k)", {"size": 11.5, "color": MUTED, "space": 6})],
      [("Payments to you: USD [to confirm] a month", {"size": 13, "bold": True, "color": RED})]])
 bullet_rows(inc, 6.6, 4.5, 4.41, [
     ("Contractual", "The November sell-off did not reduce a single coupon."),
     ("On top", "Dividends from the distributing equity funds are not in the chart."),
     ("Conditional", "Structured-product coupons need their underlying stocks above barrier levels; all four are within 3.4% of issue price."),
 ], gap=0.97, body=11)
-notes(inc, "Fill the payments line from the cash-flow statement. Mrs P.'s report shows no withdrawals between 1.10 and 30.11.2026 - check whether rents were paid from Mr P.'s account or start later. Structured-product coupons assume coupons are paid (check term sheets for barriers).")
+notes(inc, "Fill the payments line from the cash-flow statement. The Mme report shows no withdrawals between 1.10 and 30.11.2026 - check whether rents were paid from portfolio M. or start later. Structured-product coupons assume coupons are paid (check term sheets for barriers).")
 
 # Guidelines check
 gl = new_slide("Your portfolio sits within its guidelines", "Actual allocation vs. the ranges of the Balanced USD mandate")
@@ -217,7 +217,7 @@ callout(gl, 7.05, 2.55, 3.96, 3.22)
 text(gl, 7.3, 2.73, 3.55, 2.95, [label("Balance of capital and income"),
      [("Half of the portfolio is in income assets: bonds, structured products and deposits.", {"size": 12, "color": NAVY, "space": 6})],
      [("The other half, in equities, is the growth engine that protects the capital against inflation over the years.", {"size": 12, "color": MUTED})]])
-text(gl, 0.73, 6.1, 10.28, 0.6, [("Other investments = the four structured products (autocallables on equity baskets). Figures from Mrs P.'s report; Mr P.'s allocation differs by less than 0.3 points.", {"size": 10, "italic": True, "color": MUTED})])
+text(gl, 0.73, 6.1, 10.28, 0.6, [("Other investments = the four structured products (autocallables on equity baskets). Figures from the Mme report; the M. allocation differs by less than 0.3 points.", {"size": 10, "italic": True, "color": MUTED})])
 
 # Scenarios
 sc = new_slide("2027 outlook: \"Moderation\" is our base case", "Syz Macro Clock: four scenarios for 2027 and their probabilities")
@@ -280,5 +280,40 @@ ids = {s.slide_id: el for s, el in zip(prs.slides, list(lst))}
 want = [s.slide_id for s in order]
 for el in list(lst): lst.remove(el)
 for sid in want: lst.append(ids[sid])
+# ---- sanitise: linked Excel OLE objects -> static pictures (drops SharePoint links with account numbers)
+from lxml import etree
+from copy import deepcopy
+NS = {"p": "http://schemas.openxmlformats.org/presentationml/2006/main", "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
+      "mc": "http://schemas.openxmlformats.org/markup-compatibility/2006"}
+for sl in prs.slides:
+    for gf in etree.XPath(".//p:graphicFrame[.//p:oleObj]", namespaces=NS)(sl.shapes._spTree):
+        pic = etree.XPath(".//mc:Fallback//p:pic", namespaces=NS)(gf)[0]
+        rids = set(etree.XPath(".//p:oleObj/@r:id", namespaces=NS)(gf))
+        gf.getparent().replace(gf, deepcopy(pic))
+        for rid in rids:
+            sl.part.drop_rel(rid)
+cp = prs.core_properties
+cp.title = "Year-end portfolio review 2026"; cp.author = ""; cp.last_modified_by = ""; cp.subject = ""; cp.keywords = ""; cp.comments = ""
 prs.save(OUT)
+# ---- post-process zip: neutral app.xml, downsample large photos
+import zipfile, io, os
+from PIL import Image
+APP = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" '
+       'xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes"><Application>Microsoft Office PowerPoint</Application>'
+       f'<Slides>{len(order)}</Slides></Properties>')
+tmp = OUT + ".tmp"
+with zipfile.ZipFile(OUT) as zi, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zo:
+    for it in zi.infolist():
+        data = zi.read(it.filename)
+        if it.filename == "docProps/app.xml": data = APP.encode()
+        elif it.filename in ("ppt/commentAuthors.xml",) or it.filename.startswith(("ppt/changesInfos/", "ppt/tags/")):
+            import re as _re
+            t = data.decode("utf-8")
+            t = _re.sub(r'(LASTCREATOR" val=)"[^"]*"', r'\1""', t) if it.filename.startswith("ppt/tags/") else _re.sub(r'name="[^"]*"', 'name="Author"', t); t = _re.sub(r'initials="[^"]*"', 'initials="A"', t)
+            t = _re.sub(r'userId="[^"]*"', 'userId=""', t); data = t.encode("utf-8")
+        elif it.filename.startswith("ppt/media/") and it.filename.lower().endswith((".jpeg", ".jpg")) and len(data) > 400000:
+            im = Image.open(io.BytesIO(data)); im.thumbnail((1800, 1800)); b = io.BytesIO()
+            im.convert("RGB").save(b, "JPEG", quality=82, optimize=True); data = b.getvalue()
+        zo.writestr(it, data)
+os.replace(tmp, OUT)
 print("saved", OUT, len(order), "slides")
