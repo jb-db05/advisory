@@ -44,6 +44,24 @@ GUTTER = 0.40           # between a wide chart card on the left and the text on 
 TYPE = (22, 13, 11, 9)  # titles and figures / subtitles and headings / body and charts / notes
 MONO_FILL, MONO_LABEL = "E3E7F2", "202945"
 
+# Syz brand kit icons (40 official + 24 finance), rendered by scripts/render_brand_icons.py.
+BRAND = HERE.parent / "assets" / "brand-icons" / "png"
+BRAND_NAMES = sorted({p.stem.rsplit("_", 1)[0] for p in BRAND.glob("*_g.png")})
+# Material Symbols names (syz-advanced-design) that have a Syz brand equivalent: the brand icon wins.
+ALIASES = {
+    "trending_down": "chart-down", "trending_up": "chart-up", "north_east": "chart-up", "show_chart": "chart-up",
+    "bar_chart": "bar-chart", "query_stats": "analysis", "analytics": "analysis", "monitoring": "analysis",
+    "calendar_month": "calendar", "event_repeat": "calendar", "payments": "banknote", "attach_money": "dollar",
+    "account_balance": "bank", "account_balance_wallet": "wallet", "savings": "piggy-bank", "public": "globe",
+    "bolt": "lightning", "hourglass_top": "hourglass", "health_and_safety": "shield", "policy": "shield",
+    "calculate": "calculator", "notifications": "bell", "location_on": "location", "call": "phone",
+    "diamond": "gold-bars", "currency_exchange": "exchange", "compare_arrows": "exchange",
+    "description": "document", "contract": "document", "receipt_long": "document", "pie_chart": "pie-chart",
+    "donut_large": "pie-chart", "candlestick_chart": "candlestick", "balance": "balance-scale",
+    "gavel": "balance-scale", "flag": "target", "layers": "stack", "psychology": "brain",
+    "local_shipping": "truck", "request_quote": "coins", "mail": "send",
+}
+
 
 def _a(tag, **attrs):
     return etree.Element(f"{{{A_NS}}}{tag}", {k: str(v) for k, v in attrs.items()})
@@ -197,6 +215,19 @@ class HugoDeck(AdvancedDeck):
         self._mono = set()
 
     # ------------------------------------------------------------------ building blocks
+    def icon(self, slide, name, x, y, size=0.5, variant="g"):
+        """Syz brand kit icon first (by brand name, e.g. 'piggy-bank', or by a Material name in
+        ALIASES), else the Material Symbols set of syz-advanced-design. Prefix 'm:' forces Material.
+        variant: g gradient glyph, c white glyph in an orange circle, w white glyph, b Blueberry glyph."""
+        if name.startswith("m:"):
+            return super().icon(slide, name[2:], x, y, size, variant)
+        brand = name if name in BRAND_NAMES else ALIASES.get(name)
+        if brand:
+            p = BRAND / f"{brand}_{variant}.png"
+            if p.exists():
+                return slide.shapes.add_picture(str(p), I(x), I(y), I(size), I(size))
+        return super().icon(slide, name, x, y, size, variant)
+
     def cover(self, title, line=None, image=None, **_):
         """Template photo cover: small grey line, navy title."""
         return self.photo_cover(title, line, image)

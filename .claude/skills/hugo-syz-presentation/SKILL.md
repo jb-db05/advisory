@@ -1,6 +1,6 @@
 ---
 name: hugo-syz-presentation
-description: Builds client presentations on any subject in Hugo's Syz house style - a photo cover, one statement title per slide with a 'Section · what it shows · status' subtitle, a fixed grid of a text column beside a white chart card, big figures with circle icons, native charts in the theme-accent gradient style, at most four font sizes (22/13/11/9), sourced figures and footnotes, closed by the template's Important Information and closing pages. Turns any brief, notes, data, term sheet, research or existing deck into a storyline, picks one recipe per slide from a catalogue of nine layouts, and renders a QC'd PowerPoint. Use when asked for a presentation, deck, slides, pitch, explainer or educational presentation in Hugo's style, the house style, 'like the crash protection deck', a Syz presentation for a client, Trustees or committee, or to rework a deck into this format.
+description: Builds client presentations on any subject in Hugo's Syz house style - a photo cover, one statement title per slide with a 'Section · what it shows · status' subtitle, a fixed grid of a text column beside a white chart card, big figures with circle icons from the Syz brand kit, native charts in the theme-accent gradient style, at most four font sizes (22/13/11/9), sourced figures and footnotes, closed by the template's Important Information and closing pages. Turns any brief, notes, data, term sheet, research or existing deck into a storyline, picks one recipe per slide from a catalogue of nine layouts, and renders a QC'd PowerPoint. Use when asked for a presentation, deck, slides, pitch, explainer or educational presentation in Hugo's style, the house style, 'like the crash protection deck', a Syz presentation for a client, Trustees or committee, or to rework a deck into this format.
 ---
 
 # Hugo SYZ presentation
@@ -63,8 +63,9 @@ LibreOffice and `pdftoppm` for QC.
 - Body text ≤ ~40 words per slide outside the chart; one closing note at most.
 - Colours: navy for text, Tiger orange for the figure that matters, Space blue for the others;
   charts use the theme accents in order; a single context series is light grey (`mono=True`).
-- Same icon for the same idea throughout; icons are Material Symbols from syz-advanced-design
-  (add missing names to its `scripts/icons.txt`).
+- Icons: the Syz brand kit first (40 official Syz icons + 24 finance icons, bundled in
+  `assets/brand-icons/`), Material Symbols only for ideas it lacks; same icon for the same idea
+  throughout. Names, meanings and lookup order: [references/icons.md](references/icons.md).
 - Every content slide ends with a footnote: source and date, model and assumptions.
 - No client names, account numbers or personal data in slides or file names.
 - Cover, Important Information and closing pages always come from the template.
