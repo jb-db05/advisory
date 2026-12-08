@@ -1118,6 +1118,49 @@ class Minimal:
         return y + 1.1
 
 
+TYPE_SCALE = (22, 13, 11, 9)   # titles + key figures / headings + subtitles / body + charts / notes
+
+
+def harmonize_fonts(prs, scale=TYPE_SCALE, skip_first=1, skip_last=2, chart_size=None):
+    """Snap every text run, slide title and chart text to a 4-step type scale, so a deck
+    uses at most four sizes. Cover (first) and disclaimer / closing (last two) keep the
+    template's own sizes. chart_size defaults to the body size (scale[2])."""
+    big, head, body, small = scale
+    chart_size = chart_size or body
+
+    def snap(pt):
+        return big if pt >= 15 else head if pt >= 12 else body if pt >= 9.5 else small
+
+    slides = list(prs.slides)
+    for sl in slides[skip_first:len(slides) - skip_last]:
+        for sh in sl.shapes:
+            if sh.has_text_frame:
+                is_title = sh.is_placeholder and sh.placeholder_format.type is not None and \
+                    "TITLE" in str(sh.placeholder_format.type) and "SUB" not in str(sh.placeholder_format.type)
+                bp = sh.text_frame._txBody.bodyPr
+                for el in bp.findall(qn("a:normAutofit")):        # no hidden shrinking: sizes stay on the scale
+                    bp.remove(el)
+                for p_ in sh.text_frame.paragraphs:
+                    for r in p_.runs:
+                        if is_title:
+                            r.font.size = Pt(big)
+                        elif r.font.size is not None:
+                            r.font.size = Pt(snap(r.font.size.pt))
+            if sh.has_table:
+                for row in sh.table.rows:
+                    for c in row.cells:
+                        for p_ in c.text_frame.paragraphs:
+                            for r in p_.runs:
+                                if r.font.size is not None:
+                                    r.font.size = Pt(body if r.font.size.pt >= 9.5 else small)
+            if sh.has_chart:
+                part = sh.chart.part
+                for el in part._element.iter():
+                    if el.tag in (qn("a:defRPr"), qn("a:rPr")) and el.get("sz"):
+                        el.set("sz", str(int(chart_size * 100)))
+    return prs
+
+
 class AdvancedDeck(Minimal, SyzStyle, AdvancedDeck):   # noqa: F811
     """AdvancedDeck with the guideline style on top. AdvancedDeck(name="DECK NAME")
     puts the name in the spaced footer of every page()."""
@@ -1125,6 +1168,10 @@ class AdvancedDeck(Minimal, SyzStyle, AdvancedDeck):   # noqa: F811
     def __init__(self, *a, name="", **k):
         super().__init__(*a, **k)
         self.NAME = name
+
+    def harmonize_fonts(self, scale=TYPE_SCALE, chart_size=None):
+        """Snap the whole deck to a 4-size type scale (see module-level harmonize_fonts)."""
+        return harmonize_fonts(self.prs, scale, chart_size=chart_size)
 
 
 # ---------------------------------------------------------------- market data
