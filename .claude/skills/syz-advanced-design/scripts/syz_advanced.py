@@ -1030,6 +1030,23 @@ class Minimal:
                 self.text(slide, cx, y + 1.0, cw, body_h, [body], 10.5, MUTED_INK, autofit_min=8)
         return y + 1.0 + body_h
 
+    def point_list(self, slide, items, x, y, w, row_h=0.95, icon_size=0.42):
+        """Vertical list without boxes: gradient glyph, bold navy heading, grey line,
+        hairline between rows. [(icon, heading, body), ...]. Pairs well beside a chart."""
+        for k, (ic, head, body) in enumerate(items):
+            yy = y + k * row_h
+            self.icon(slide, ic, x, yy + 0.04, icon_size, "g")
+            tx = x + icon_size + 0.22
+            self.text(slide, tx, yy, w - (tx - x), 0.32, [head], 12.5, T.SPACE_BLUE, bold=True, anchor="m",
+                      autofit_min=10)
+            if body:
+                self.text(slide, tx, yy + 0.32, w - (tx - x), row_h - 0.42, [body], 10.5, MUTED_INK, autofit_min=8)
+            if k < len(items) - 1:
+                ln = slide.shapes.add_connector(1, I(tx), I(yy + row_h - 0.06), I(x + w), I(yy + row_h - 0.06))
+                ln.line.color.rgb = _rgb(HAIRLINE)
+                ln.line.width = Pt(0.5)
+        return y + len(items) * row_h
+
     def note(self, slide, text, y, x=None, w=None, h=0.5):
         """The take-away: thin orange bar and one navy sentence. Once per slide at most."""
         x = self.LEFT if x is None else x
