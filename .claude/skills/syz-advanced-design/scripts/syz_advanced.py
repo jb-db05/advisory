@@ -313,8 +313,9 @@ class AdvancedDeck(Deck):  # noqa: F811 (redefined below with SyzStyle)
             pass
 
     def xy_chart(self, slide, x, y, w, h, xs, series, x_fmt="0%", y_fmt="0%",
-                 x_range=None, y_range=None, x_major=None, vlines=None, legend=True):
-        """series: {name: (ys, colour, width, dash)}; vlines: {name: (x value, colour)} drawn as dashed verticals."""
+                 x_range=None, y_range=None, x_major=None, vlines=None, legend=True, points=None):
+        """series: {name: (ys, colour, width, dash)}; vlines: {name: (x value, colour)} drawn as dashed verticals;
+        points: {label: (x, y, colour[, pos a/b/l/r])} labelled markers (e.g. past crises on a payoff), kept out of the legend."""
         data = XyChartData()
         styles = []
         for name, (ys, col, wd, dash) in series.items():
@@ -332,11 +333,46 @@ class AdvancedDeck(Deck):  # noqa: F811 (redefined below with SyzStyle)
             s.add_data_point(float(xv), float(y_range[0]))
             s.add_data_point(float(xv), float(y_range[1]))
             styles.append((col, 1.25, "dash"))
+        n_lines = len(styles)
+        points = {k: (tuple(v) + (None,))[:4] for k, v in (points or {}).items()}   # (x, y, colour, pos)
+        for lab, (px, py, pc, _) in points.items():
+            sp_ = data.add_series(lab)
+            sp_.add_data_point(float(px), float(py))
         gf = slide.shapes.add_chart(XL_CHART_TYPE.XY_SCATTER_LINES_NO_MARKERS, I(x), I(y), I(w), I(h), data)
         ch = gf.chart
         self._style_chart(ch, legend, x_fmt, y_fmt)
-        for s, (col, wd, dash) in zip(ch.plots[0].series, styles):
+        sers = list(ch.plots[0].series)
+        for s, (col, wd, dash) in zip(sers, styles):
             self._line(s, col, wd, dash)
+        if points:
+            from pptx.enum.chart import XL_MARKER_STYLE, XL_LABEL_POSITION
+            posmap = {"a": XL_LABEL_POSITION.ABOVE, "b": XL_LABEL_POSITION.BELOW,
+                      "l": XL_LABEL_POSITION.LEFT, "r": XL_LABEL_POSITION.RIGHT}
+            for k, (s, (lab, (px, py, pc, pos))) in enumerate(zip(sers[n_lines:], points.items())):
+                s.format.line.fill.background()
+                s.marker.style = XL_MARKER_STYLE.CIRCLE
+                s.marker.size = 9
+                s.marker.format.fill.solid()
+                s.marker.format.fill.fore_color.rgb = _rgb(pc)
+                s.marker.format.line.color.rgb = _rgb(T.WHITE)
+                s.marker.format.line.width = Pt(1.5)
+                dl = s.points[0].data_label
+                dl.has_text_frame = True
+                dl.text_frame.text = lab
+                dl.position = posmap.get(pos) or (XL_LABEL_POSITION.ABOVE if k % 2 == 0 else XL_LABEL_POSITION.BELOW)
+                r = dl.text_frame.paragraphs[0].runs[0]
+                r.font.size = Pt(8.5)
+                r.font.bold = True
+                r.font.name = F
+                r.font.color.rgb = _rgb(T.SPACE_BLUE)
+            if legend:   # hide the point series from the legend
+                lg = ch.legend._element
+                for k in range(n_lines, len(sers)):
+                    le = lg.makeelement(qn("c:legendEntry"), {})
+                    idx = le.makeelement(qn("c:idx"), {"val": str(k)})
+                    le.append(idx)
+                    le.append(le.makeelement(qn("c:delete"), {"val": "1"}))
+                    lg.insert(1, le)
         ca, va = ch.category_axis, ch.value_axis
         ca.minimum_scale, ca.maximum_scale = (x_range or (min(xs), max(xs)))
         va.minimum_scale, va.maximum_scale = y_range
