@@ -54,7 +54,7 @@ def set_cell(cell, text, size=8, bold=False, color=INK, fillc=None, align=PP_ALI
     p = tf.paragraphs[0]
     p.alignment = align
     r = p.add_run()
-    r.text = text
+    r.text = text if text else " "   # an empty run falls back to the 18 pt default and inflates the row
     f = r.font
     f.name, f.size, f.bold, f.italic = FONT, Pt(size), bold, italic
     f.color.rgb = rgb(color)
