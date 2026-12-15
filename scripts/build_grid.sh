@@ -14,3 +14,4 @@ if [ $# -ge 3 ]; then
     "$OUT/ADV_MOPO_Grid_SAA_3Y.pptx" ${4:-}
   (cd "$OUT" && soffice --headless --convert-to pdf ADV_MOPO_Grid_SAA_3Y.pptx >/dev/null)
 fi
+python3 "$HERE/build_perf_simple.py" "$TMP/saa_model.json" "$OUT/ADV_MOPO_Balanced_Returns_BBG.xlsx"
