@@ -1,0 +1,26 @@
+ISIN / ticker,Name,Class ccy,Weight %,FX in the model
+LU1694789451,DNCA Invest - Alpha Bonds,EUR,7.64,hedged in the model: not applied in PORT
+CH1378948991,Syz USD High Quality Credit 2032,USD,9.55,hedged in the model: not applied in PORT
+LU1876460905,Axiom Lux - Axiom Obligataire,EUR,5.73,hedged in the model: not applied in PORT
+IE00BD5CTV53,BNY Mellon Global Short-Dated HY Bond (USD),USD,8.28,hedged in the model: not applied in PORT
+CH0414256021,Syz Emerging Market Corporate Bond Certificate,USD,5.73,hedged in the model: not applied in PORT
+LU0840158819,Storm Bond Fund (EUR-hedged),EUR,3.18,hedged in the model: not applied in PORT
+IE00BDVPNG13,WisdomTree Artificial Intelligence UCITS ETF,USD,3.18,hedged in the model: not applied in PORT
+LU2967930277,THEAM Nuclear Opportunities,USD,1.91,hedged in the model: not applied in PORT
+LU0234576444,Goldman Sachs US Small Cap CORE Equity,USD,2.55,hedged in the model: not applied in PORT
+LU0075056555,BlackRock World Mining Fund,USD,1.91,hedged in the model: not applied in PORT
+LU1480590048,THEAM Quant Equity Eurozone GURU,EUR,5.1,unhedged
+LU0088300024,JPMorgan Global Select Equity Fund,USD,5.73,hedged in the model: not applied in PORT
+LU2625060020,Invesco Emerging Markets Equity Fund,USD,2.55,unhedged
+CH0017043958,UBS Swiss Income Equity Fund,CHF,2.55,unhedged
+LU0106261372,Schroder US Large Cap Fund,USD,5.73,hedged in the model: not applied in PORT
+LU0204987902,iMGP Japan Opportunities Fund,JPY,2.55,unhedged
+IE00B3XLHR60,Polar Biotechnology Fund,USD,1.91,hedged in the model: not applied in PORT
+IE00BF2K4B19,Franklin Templeton ClearBridge Value Infrastructure,USD,1.91,hedged in the model: not applied in PORT
+LU3269411313,Decalia AEGIS Defense,USD,1.91,hedged in the model: not applied in PORT
+XS3315944077,SG Bernstein China Next Winners Certificate,USD,2.55,unhedged
+CH1485901073,Scarce Assets AMC,USD,2.55,hedged in the model: not applied in PORT
+CH1137874280,Swiss Positive Fund - Physical Gold,USD,2.55,unhedged
+GB00B15KXQ89,WisdomTree Copper,USD,1.91,unhedged
+GB00B15KYH63,WisdomTree Agriculture,USD,1.91,unhedged
+TUKXG Index,UK equity proxy: FTSE 100 total return,GBP,8.92,home class

@@ -1,0 +1,26 @@
+ISIN / ticker,Name,Class ccy,Weight %,FX in the model
+LU0128494944,Pictet Short-Term Money Market EUR,EUR,5.99,home class
+LU1694789451,DNCA Invest - Alpha Bonds,EUR,7.19,home class
+CH1378948991,Syz USD High Quality Credit 2032,USD,8.98,hedged in the model: not applied in PORT
+LU1876460905,Axiom Lux - Axiom Obligataire,EUR,5.39,home class
+IE00BD5CV310,BNY Mellon Global Short-Dated HY Bond (EUR),EUR,7.78,home class
+CH0414256021,Syz Emerging Market Corporate Bond Certificate,USD,5.39,hedged in the model: not applied in PORT
+LU0840158819,Storm Bond Fund (EUR-hedged),EUR,2.99,home class
+IE00BDVPNG13,WisdomTree Artificial Intelligence UCITS ETF,USD,2.99,hedged in the model: not applied in PORT
+LU2967930277,THEAM Nuclear Opportunities,USD,2.4,hedged in the model: not applied in PORT
+LU0234576444,Goldman Sachs US Small Cap CORE Equity,USD,2.4,hedged in the model: not applied in PORT
+LU0075056555,BlackRock World Mining Fund,USD,2.4,hedged in the model: not applied in PORT
+LU1480590048,THEAM Quant Equity Eurozone GURU,EUR,11.98,home class
+LU0088300024,JPMorgan Global Select Equity Fund,USD,5.39,hedged in the model: not applied in PORT
+LU2625060020,Invesco Emerging Markets Equity Fund,USD,2.4,unhedged
+CH0017043958,UBS Swiss Income Equity Fund,CHF,2.4,unhedged
+LU0106261372,Schroder US Large Cap Fund,USD,5.39,hedged in the model: not applied in PORT
+LU0204987902,iMGP Japan Opportunities Fund,JPY,2.4,unhedged
+IE00B3XLHR60,Polar Biotechnology Fund,USD,1.8,hedged in the model: not applied in PORT
+IE00BF2K4B19,Franklin Templeton ClearBridge Value Infrastructure,USD,1.8,hedged in the model: not applied in PORT
+LU3269411313,Decalia AEGIS Defense,USD,1.8,hedged in the model: not applied in PORT
+XS3315944077,SG Bernstein China Next Winners Certificate,USD,2.4,unhedged
+CH1485901073,Scarce Assets AMC,USD,2.4,hedged in the model: not applied in PORT
+CH1137874280,Swiss Positive Fund - Physical Gold,USD,2.4,unhedged
+GB00B15KXQ89,WisdomTree Copper,USD,1.8,unhedged
+GB00B15KYH63,WisdomTree Agriculture,USD,1.8,unhedged
