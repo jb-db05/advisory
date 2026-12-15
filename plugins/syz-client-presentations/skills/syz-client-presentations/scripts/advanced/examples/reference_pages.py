@@ -1,0 +1,26 @@
+import os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+from syz_advanced import *
+d=Deck()
+d.cover("Protecting a portfolio against a crash","Portfolio protection · December 2026")
+s=d.slide("Crashes are rare, but they can be deep and fast","Why protect · S&P 500 from peak to trough · last 25 years")
+s.rows(0.60,2.85,5.0,[("trending_down","−57%","Deep: the financial crisis of 2008, over 17 months",ORANGE),("timer","−34%","Fast: the COVID-19 crash of 2020, in only 33 days",ORANGE),("public","−1% to −7%","Wars moved markets less: Ukraine and Iran, quickly recovered")],row_h=1.45,circle=True,kpi=True)
+x,y,w,h=s.card(5.90,2.70,5.19,4.42,"S&P 500, fall from peak to trough","bar_chart")
+s.bar_chart(x,y,w,h,["2000","2008","2011","2020","2022","Ukraine","2025","Nov 26"],[("S&P 500",[-49,-57,-19,-34,-25,-1,-19,-12])],colors=[NEUTRAL])
+s.source("Source: Yahoo Finance, S&P 500 daily closes (price index) to 2026-12-03. Past performance is not a reliable indicator of future results.")
+s=d.slide("Our approach: 90% that earns, 10% that protects","Strategy · the income of the defensive part pays for the insurance")
+for i,(c,hd,sb,v,vc) in enumerate([(ORANGE,"Cash, T-bills","Money market and T-bills","40%",ORANGE),(INK,"Short bonds","Treasuries, A-rated, 1–5y","40%",INK),(GOLD,"Gold, equities","Gold 5%; equities 5% → 15%","10%",RUST),(SLATE,"Protection","Put spreads, cash reserve","10%",SLATE)]):
+    s.legend_row(3.35,2.75+i*0.62,3.55,c,hd,sb,v,vc)
+    if i<3: s.rule(3.35,3.30+i*0.62,3.55)
+s.kpi(7.50,2.75,3.59,"≈ 3.9%","Yield of the portfolio a year: it pays for the protection",ORANGE)
+s.rule(0.60,5.38,10.49)
+s.columns(0.60,5.55,10.49,[("account_balance","A defensive core, 90%","Cash, T-bills, Treasuries and A-rated bonds of 1–5 years."),("shield","Protection, 10%","S&P 500 put spreads: 4% now, 3% in 2027, 3% cash reserve."),("cancel","No costly hedges","No leveraged or inverse ETFs, VIX products or short futures.")])
+s.source("Indicative yields from the 30 November 2026 note.")
+s=d.slide("Five crisis hypotheses for the next twelve months","Scenarios · each one built on a real crisis · assumptions, not forecasts")
+s.table(0.60,2.75,10.49,[["Hypothesis","Modelled on","S&P 500","Gold"],["No crash","Normal year","+5%","0%"],["Sudden crash","COVID-19 2020","−30%","−3%"]],col_w=[3.4,2.5,2.3,2.29])
+s.note(0.60,4.60,10.49,"Prices move as in the crisis named; every bond and cash position keeps earning its yield.")
+s.callout(0.60,5.6,6,"Our conclusion: short bonds plus a real hedge.")
+s.label(0.60,6.5,"Rules we follow","tune")
+out = sys.argv[1] if len(sys.argv) > 1 else 'advanced_reference_pages.pptx'
+print(d.save(out))
