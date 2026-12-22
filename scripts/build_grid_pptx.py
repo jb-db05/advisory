@@ -24,13 +24,13 @@ def fx(model, c, p):
     lines = model["res"][c][p]["lines"]
     net_usd = hedged = 0.0
     for l in lines:
-        e = mm.exposure_ccy(l["listed"], l["bucket"], KEY[c])
+        e = mm.exposure_ccy(l["listed"], l["bucket"], KEY[c], l["type"])
         h = mm.hedge_ratio(l["bucket"], KEY[c]) if e != HOME[c] else 0.0
         if e == "USD" and HOME[c] != "USD":
             net_usd += l["w"] * (1 - h)
         hedged += l["w"] * h
     if HOME[c] == "USD":
-        net_usd = 100 - sum(l["w"] for l in lines if mm.exposure_ccy(l["listed"], l["bucket"], KEY[c]) != "USD")
+        net_usd = 100 - sum(l["w"] for l in lines if mm.exposure_ccy(l["listed"], l["bucket"], KEY[c], l["type"]) != "USD")
     return net_usd, hedged
 
 
@@ -111,7 +111,7 @@ def holdings_slide(prs, model, c):
         for j, p in enumerate(PROFILES):
             x = w[p].get(l["name"], 0.0)
             set_cell(t.cell(i, 3 + j), pct(x) if x else "-", size=6.5, bold=(p == "Balanced"))
-        sc = mm.share_class(l["listed"], l["bucket"], KEY[c]) if not l["placeholder"] else HOME[c]
+        sc = mm.share_class(l["listed"], l["bucket"], KEY[c], l["type"]) if not l["placeholder"] else HOME[c]
         set_cell(t.cell(i, 9), sc, align=PP_ALIGN.LEFT, size=6, color=GREY)
     i = len(lines) + 1
     set_cell(t.cell(i, 0), "TOTAL", bold=True, color="FFFFFF", fillc=NAVY, align=PP_ALIGN.LEFT, size=7)

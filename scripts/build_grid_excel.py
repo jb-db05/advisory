@@ -173,9 +173,9 @@ def sheet_lines(wb, model, c, usd_rows):
         else:
             h = ws.cell(row=r, column=8, value=0 if ln["placeholder"] else f"='Lines USD'!H{usd_rows[ln['name']]}")
         h.number_format = PCT
-        ws.cell(row=r, column=9, value=mm.share_class(ln["listed"], ln["bucket"], KEY[c]) if ln["bucket"] in dict(mm.BUCKETS)
+        ws.cell(row=r, column=9, value=mm.share_class(ln["listed"], ln["bucket"], KEY[c], ln["type"]) if ln["bucket"] in dict(mm.BUCKETS)
                 else HOME[c])
-        exp = mm.exposure_ccy(ln["listed"], ln["bucket"], KEY[c])
+        exp = mm.exposure_ccy(ln["listed"], ln["bucket"], KEY[c], ln["type"])
         ws.cell(row=r, column=10, value=exp).font = F_IN
         hc = ws.cell(row=r, column=11, value=mm.hedge_ratio(ln["bucket"], KEY[c]) if exp != HOME[c] else 0.0)
         hc.font, hc.number_format = F_IN, "0%"

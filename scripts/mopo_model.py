@@ -107,8 +107,13 @@ def hedge_ratio(bucket, ccy):
     return 0.0  # gold, commodities, non-USD equity regions: unhedged
 
 
-def exposure_ccy(line_ccy, bucket, ccy):
+QUANTO_TYPES = {"SP"}  # structured products are issued quanto in the client's currency: no FX exposure
+
+
+def exposure_ccy(line_ccy, bucket, ccy, kind=None):
     """Currency the line exposes the investor to, in the version for reference currency `ccy`."""
+    if kind in QUANTO_TYPES:
+        return HOME[ccy]
     if bucket == "Cash" or bucket in FI_HOME:
         return HOME[ccy]                        # home cash / home-hedged share class
     if bucket in REGION_CCY:
@@ -116,8 +121,10 @@ def exposure_ccy(line_ccy, bucket, ccy):
     return line_ccy                             # EM debt, alternatives, gold, commodities
 
 
-def share_class(line_ccy, bucket, ccy):
+def share_class(line_ccy, bucket, ccy, kind=None):
     h = HOME[ccy]
+    if kind in QUANTO_TYPES:
+        return f"Quanto {h} (issue ccy may vary)"
     if bucket == "Cash":
         return h
     if bucket in FI_HOME:
@@ -159,8 +166,8 @@ def fx_from_weights(items, ccy):
     """items: (bucket, weight, line_ccy). Returns (net exposure by ccy, hedge by ccy)."""
     h = HOME[ccy]
     net, hedge = {k: 0.0 for k in FX_ORDER}, {}
-    for b, w, lc in items:
-        e = exposure_ccy(lc, b, ccy)
+    for b, w, lc, *kind in items:
+        e = exposure_ccy(lc, b, ccy, kind[0] if kind else None)
         if e == h:
             continue
         hr = hedge_ratio(b, ccy)
@@ -210,12 +217,12 @@ def transpose(taa):
                               "bucket": b, "anchor": l[6], "note": l[7], "placeholder": False})
         for ln in lines:
             ln["ac"] = asset_class(ln["bucket"])
-            ln["exp"] = exposure_ccy(ln["listed"], ln["bucket"], c)
+            ln["exp"] = exposure_ccy(ln["listed"], ln["bucket"], c, ln["type"])
             ln["hedge"] = hedge_ratio(ln["bucket"], c) if ln["exp"] != HOME[c] else 0.0
-            ln["share_class"] = share_class(ln["listed"], ln["bucket"], c)
+            ln["share_class"] = share_class(ln["listed"], ln["bucket"], c, ln["type"])
         bw = {b: sum(l["w"] for l in lines if l["bucket"] == b) for b, _ in BUCKETS}
         aw = {a: sum(l["w"] for l in lines if l["ac"] == a) for a in ASSET_CLASSES}
-        net, hedge = fx_from_weights([(l["bucket"], l["w"], l["listed"]) for l in lines], c)
+        net, hedge = fx_from_weights([(l["bucket"], l["w"], l["listed"], l["type"]) for l in lines], c)
         versions[c] = {"lines": lines, "buckets": bw, "asset_classes": aw, "fx": net, "hedge": hedge,
                        "total": sum(l["w"] for l in lines)}
     return versions
