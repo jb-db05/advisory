@@ -1,26 +1,25 @@
 ISIN / ticker,Name,Class ccy,Weight %,FX in the model
-CH0345888363,SYZ AM Liquidity Management USD,USD,6.1,home class
-LU1694789451,DNCA Invest - Alpha Bonds,EUR,7.32,hedged in the model: not applied in PORT
-CH1378948991,Syz USD High Quality Credit 2032,USD,9.15,home class
-LU1876460905,Axiom Lux - Axiom Obligataire,EUR,5.49,hedged in the model: not applied in PORT
-IE00BD5CTV53,BNY Mellon Global Short-Dated HY Bond (USD),USD,7.93,home class
-CH0414256021,Syz Emerging Market Corporate Bond Certificate,USD,5.49,home class
-LU3153038347,Storm Bond Fund (USD-hedged),USD,3.05,home class
-IE00BDVPNG13,WisdomTree Artificial Intelligence UCITS ETF,USD,3.66,home class
-LU2967930277,THEAM Nuclear Opportunities,USD,2.44,home class
-LU0234576444,Goldman Sachs US Small Cap CORE Equity,USD,3.05,home class
-LU0075056555,BlackRock World Mining Fund,USD,2.44,home class
-LU1480590048,THEAM Quant Equity Eurozone GURU,EUR,5.49,unhedged
-LU0088300024,JPMorgan Global Select Equity Fund,USD,6.1,home class
-LU2625060020,Invesco Emerging Markets Equity Fund,USD,2.44,home class
-CH0017043958,UBS Swiss Income Equity Fund,CHF,2.44,unhedged
-LU0106261372,Schroder US Large Cap Fund,USD,6.71,home class
-LU0204987902,iMGP Japan Opportunities Fund,JPY,2.44,unhedged
-IE00B3XLHR60,Polar Biotechnology Fund,USD,2.44,home class
-IE00BF2K4B19,Franklin Templeton ClearBridge Value Infrastructure,USD,2.44,home class
-LU3269411313,Decalia AEGIS Defense,USD,2.44,home class
-XS3315944077,SG Bernstein China Next Winners Certificate,USD,2.44,home class
-CH1485901073,Scarce Assets AMC,USD,2.44,home class
-CH1137874280,Swiss Positive Fund - Physical Gold,USD,2.44,home class
-GB00B15KXQ89,WisdomTree Copper,USD,1.83,home class
-GB00B15KYH63,WisdomTree Agriculture,USD,1.83,home class
+CH0345888363,SYZ AM Liquidity Management USD,USD,2.3,home class
+LU1694789451,DNCA Invest - Alpha Bonds,EUR,18.97,hedged in the model: not applied in PORT
+CH1378948991,Syz USD High Quality Credit 2032,USD,8.62,home class
+LU1876460905,Axiom Lux - Axiom Obligataire,EUR,5.17,hedged in the model: not applied in PORT
+IE00BD5CTV53,BNY Mellon Global Short-Dated HY Bond (USD),USD,1.15,home class
+CH0414256021,Syz Emerging Market Corporate Bond Certificate,USD,2.87,home class
+LU3153038347,Storm Bond Fund (USD-hedged),USD,1.15,home class
+IE00BYTQ6H57,Leadenhall CAT Bond Fund (USD),USD,0.57,home class
+IE00BDVPNG13,WisdomTree Artificial Intelligence UCITS ETF,USD,4.6,home class
+LU2967930277,THEAM Nuclear Opportunities,USD,2.87,home class
+LU0234576444,Goldman Sachs US Small Cap CORE Equity,USD,4.02,home class
+LU0075056555,BlackRock World Mining Fund,USD,2.87,home class
+LU1480590048,THEAM Quant Equity Eurozone GURU,EUR,5.17,unhedged
+LU0088300024,JPMorgan Global Select Equity Fund,USD,7.47,home class
+LU2625060020,Invesco Emerging Markets Equity Fund,USD,3.45,home class
+CH0017043958,UBS Swiss Income Equity Fund,CHF,1.72,unhedged
+LU0106261372,Schroder US Large Cap Fund,USD,8.62,home class
+LU0204987902,iMGP Japan Opportunities Fund,JPY,2.87,unhedged
+IE00B3XLHR60,Polar Biotechnology Fund,USD,2.87,home class
+IE00BF2K4B19,Franklin Templeton ClearBridge Value Infrastructure,USD,2.87,home class
+LU3269411313,Decalia AEGIS Defense,USD,2.87,home class
+CH1485901073,Scarce Assets AMC,USD,2.87,home class
+CH1137874280,Swiss Positive Fund - Physical Gold,USD,2.3,home class
+TUKXG Index,UK equity proxy: FTSE 100 total return,GBP,1.72,unhedged

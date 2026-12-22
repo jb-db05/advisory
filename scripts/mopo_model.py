@@ -54,9 +54,12 @@ MOPO_USD = [
      "ISIN has 13 characters in the source file; to be checked"),
     ("LU1876461036", "Axiom Lux - Axiom Obligataire", "Fund", "USD", 4.5, "Corporate IG", False,
      "Financial subordinated debt mapped to Corporate IG (issuer quality); could be classed HY"),
-    ("IE00BD5CTV53", "BNY Mellon Global Short-Dated High Yield Bond Fund", "Fund", "USD", 6.5, "High Yield", True, ""),
+    ("IE00BD5CTV53", "BNY Mellon Global Short-Dated High Yield Bond Fund", "Fund", "USD", 4.0, "High Yield", True,
+     "Funds the cat bond line (6.5% -> 4.0%): High Yield bucket unchanged at 9.0%"),
     ("CH0414256021", "Syz Emerging Market Corporate Bond Certificate", "Fund", "USD", 4.5, "EM Debt", True, ""),
     ("LU3153038347", "Nordic High Yield Storm Bond Fund", "Fund", "USD", 2.5, "High Yield", False, ""),
+    ("IE00BYTQ6H57", "Leadenhall CAT Bond Fund", "Fund", "USD", 2.5, "High Yield", False,
+     "Cat bonds (Focus List): BB-type floating-rate risk, low correlation to credit; sized like HY"),
     ("IE00BDVPNG13", "WisdomTree Artificial Intelligence UCITS ETF", "ETF", "USD", 3.0, "US", False,
      "Global thematic, US-dominated -> US bucket"),
     ("LU2967930277", "THEAM - Nuclear Opportunities", "Fund", "USD", 2.0, "US", False, "Global thematic -> US bucket"),
@@ -87,7 +90,23 @@ MOPO_USD = [
 PLACEHOLDER = {"UK": "UK equity - vehicle to be selected (GBP)",
                "Govies 10+": "Long-dated govies - vehicle to be selected",
                "Eurozone": "Eurozone equity - vehicle to be selected",
-               "Switzerland": "Swiss equity - vehicle to be selected"}
+               "Switzerland": "Swiss equity - vehicle to be selected",
+               "Convertibles": "Convertibles IG (global hedged) - vehicle to be selected",
+               "Real Estate": "Real estate (local) - vehicle to be selected",
+               "Structured Products": "Structured products (alternatives) - to be selected",
+               "Commodities": "Commodities - vehicle to be selected",
+               "China": "China equity - vehicle to be selected",
+               "Japan": "Japan equity - vehicle to be selected",
+               "EM": "EM equity - vehicle to be selected",
+               "EM Debt": "EM debt - vehicle to be selected",
+               "High Yield": "High yield - vehicle to be selected",
+               "Corporate IG": "Corporate IG - vehicle to be selected",
+               "Govies 1 - 10": "Govies 1-10 - vehicle to be selected",
+               "Hedge Funds": "Hedge funds - vehicle to be selected",
+               "Gold": "Gold - vehicle to be selected",
+               "US": "US equity - vehicle to be selected",
+               "Global": "Global equity - vehicle to be selected",
+               "Cash": "Cash"}
 
 FI_HOME = {"Govies 1 - 10", "Govies 10+", "Corporate IG", "High Yield"}
 

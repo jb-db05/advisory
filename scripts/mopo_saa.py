@@ -93,7 +93,61 @@ def ratio(saa, c, p, b):
     return (ac_sum(saa[c][p], a) / ra if ra else 0.0), "asset class (E1)"
 
 
+def split_bucket(total, refs):
+    """Share a bucket's SAA weight between its lines pro rata to their USD MOPO weights, on the 0.5% grid
+    (largest remainders); a residual below 0.5 (SAA weights such as 26.2) goes to the largest line."""
+    rt = sum(refs)
+    raw = [total * r / rt for r in refs]
+    fl = [int(x / STEP + 1e-9) * STEP for x in raw]
+    k = int((total - sum(fl)) / STEP + 1e-9)
+    order = sorted(range(len(raw)), key=lambda i: (-(raw[i] - fl[i]), i))
+    for i in order[:k]:
+        fl[i] += STEP
+    fl[max(range(len(raw)), key=lambda i: (refs[i], -i))] += round(total - sum(fl), 6)
+    return [round(x, 6) for x in fl]
+
+
 def build(saa):
+    """ADV MOPO weights = SYZ SAA weights, bucket by bucket, in every currency and profile.
+    Lines of a bucket share its SAA weight pro rata to their USD MOPO weights; a line whose bucket has no
+    SAA weight gets 0; a bucket with SAA weight and no line gets a 'vehicle to be selected' line."""
+    out = {}
+    for c in CCYS:
+        out[c] = {}
+        for p in PROFILES:
+            s = saa[c][p]
+            lines = []
+            for l in MOPO_USD:
+                gb = GRID_BUCKET.get(l[2], l[5])
+                lines.append({"isin": l[0], "name": l[1], "type": l[2], "listed": l[3], "bucket": gb,
+                              "ac": AC_OF[gb], "ref": l[4], "ratio": None, "how": "SAA bucket weight",
+                              "raw": 0.0, "placeholder": False, "note": l[7], "grid_bucket": gb, "w": 0.0})
+            for b in BNAMES:
+                ls = [l for l in lines if l["bucket"] == b]
+                if s[b] <= 0:
+                    continue
+                if not ls:
+                    kind = "SP" if b == "Structured Products" else "To select"
+                    listed = "GBP" if b == "UK" else HOME[c]
+                    ln = {"isin": "", "name": PLACEHOLDER.get(b, f"{b} - vehicle to be selected"), "type": kind,
+                          "listed": listed, "bucket": b, "ac": AC_OF[b], "ref": 0.0, "ratio": None,
+                          "how": "SAA bucket with no MOPO line", "raw": 0.0, "placeholder": True,
+                          "note": "SAA bucket with no line in the USD MOPO", "grid_bucket": b, "w": 0.0}
+                    lines.append(ln)
+                    ls = [ln]
+                ws = split_bucket(s[b], [l["ref"] or 1.0 for l in ls])
+                for l, w in zip(ls, ws):
+                    l["w"] = l["raw"] = l["norm"] = w
+            for l in lines:
+                l["ratio"] = l["w"] / l["ref"] if l["ref"] else None
+            bw = {b: sum(l["w"] for l in lines if l["grid_bucket"] == b) for b in BNAMES}
+            assert all(abs(bw[b] - s[b]) < 1e-6 for b in BNAMES), (c, p)
+            out[c][p] = {"lines": lines, "buckets": bw, "scale": 1.0, "unfilled": [],
+                         "ac": {a: ac_sum(bw, a) for a in ASSET_CLASSES}}
+    return out
+
+
+def build_rule_of_three(saa):
     usd_b = {b: 0.0 for b in BNAMES}
     for l in MOPO_USD:
         usd_b[GRID_BUCKET.get(l[2], l[5])] += l[4]
@@ -137,6 +191,5 @@ if __name__ == "__main__":
         print("%-14s" % "scale" + "".join("%9.3f" % res[c][p]["scale"] for p in PROFILES))
         print("unfilled", {p: res[c][p]["unfilled"] for p in PROFILES if res[c][p]["unfilled"]})
     ref = res["USD"]["Balanced"]["lines"]
-    assert all(abs(l["w"] - l["ref"]) < 1e-9 for l in ref), "USD Balanced changed!"
-    print("\nUSD Balanced unchanged: OK")
+    print("\nMOPO = SAA in every bucket: OK")
     json.dump({"saa": saa, "res": res}, open(sys.argv[2], "w"), indent=1)

@@ -60,6 +60,8 @@ SECURITIES = [
     ("BNY_USD", "BNY Mellon Global Short-Dated HY Bond (USD)", "IE00BD5CTV53", TR, "USD", 0.221, ""),
     ("BNY_EUR", "BNY Mellon Global Short-Dated HY Bond (EUR)", "IE00BD5CV310", TR, "EUR", 0.157, ""),
     ("STORM_USD", "Storm Bond Fund (USD-hedged)", "LU3153038347", TR, "USD", None, "Class launched within 3Y"),
+    ("CATBOND", "Leadenhall CAT Bond Fund (USD)", "IE00BYTQ6H57", TR, "USD", 0.357,
+     "USD class; EUR/GBP/CHF hedged classes to confirm (model hedge applied)"),
     ("STORM_EUR", "Storm Bond Fund (EUR-hedged)", "LU0840158819", TR, "EUR", 0.179, ""),
     ("STORM_CHF", "Storm Bond Fund (CHF-hedged)", "LU1428000985", TR, "CHF", None, "Class launched within 3Y"),
     ("SYZEMC", "Syz Emerging Market Corporate Bond Certificate", "CH0414256021", PX, "USD", None, ""),
@@ -120,6 +122,7 @@ LINE_SEC = {  # MOPO line name -> security id (by portfolio currency where it di
     "Wisdomtree Copper ETF": "COPPER",
     "WisdomTree Agriculture (AIGA LN)": "AGRI",
     "UK equity - vehicle to be selected (GBP)": "UKEQ",
+    "Leadenhall CAT Bond Fund": "CATBOND",
 }
 SEC = {s[0]: s for s in SECURITIES}
 ALL_SECS = [(s[0], s[1], s[2], s[3], s[4], s[5], s[6]) for s in SECURITIES] + \
@@ -132,6 +135,8 @@ def status(line):
         return "Excluded - illiquid alternative"
     if line["type"] == "SP":
         return "Excluded - structured products"
+    if line.get("placeholder") and LINE_SEC.get(line["name"]) is None:
+        return "Excluded - vehicle to be selected"
     return "Included"
 
 
