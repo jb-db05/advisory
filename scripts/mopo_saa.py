@@ -19,7 +19,10 @@ from decimal import Decimal, ROUND_HALF_UP
 
 import openpyxl
 
-from mopo_model import MOPO_USD, PLACEHOLDER
+from mopo_model import MOPO_USD, PLACEHOLDER, QUANTO_TYPES
+
+# Structured products (multizone underlyings) are sized like US equity but shown in the Global row of the grids.
+GRID_BUCKET = {t: "Global" for t in QUANTO_TYPES}
 
 CCYS = ["USD", "EUR", "GBP", "CHF"]
 SAA_SHEET = {"USD": "USD", "EUR": "EUR", "GBP": "GBP", "CHF": "CHF-Glob"}
@@ -93,7 +96,7 @@ def ratio(saa, c, p, b):
 def build(saa):
     usd_b = {b: 0.0 for b in BNAMES}
     for l in MOPO_USD:
-        usd_b[l[5]] += l[4]
+        usd_b[GRID_BUCKET.get(l[2], l[5])] += l[4]
     out = {}
     for c in CCYS:
         out[c] = {}
@@ -103,18 +106,20 @@ def build(saa):
                 f, how = ratio(saa, c, p, l[5])
                 lines.append({"isin": l[0], "name": l[1], "type": l[2], "listed": l[3], "bucket": l[5],
                               "ac": AC_OF[l[5]], "ref": l[4], "ratio": f, "how": how, "raw": l[4] * f,
-                              "placeholder": False, "note": l[7]})
+                              "placeholder": False, "note": l[7],
+                              "grid_bucket": GRID_BUCKET.get(l[2], l[5])})
             hb = HOME_EQUITY[c]
             if usd_b[hb] == 0 and saa[c][p][hb] > 0:
                 lines.append({"isin": "", "name": PLACEHOLDER.get(hb, f"{hb} equity - vehicle to be selected"),
                               "type": "To select", "listed": HOME[c], "bucket": hb, "ac": "EQUITY", "ref": 0.0,
                               "ratio": None, "how": "home market at SAA weight (E3)", "raw": saa[c][p][hb],
-                              "placeholder": True, "note": "Home-market equity absent from the USD MOPO"})
+                              "placeholder": True, "note": "Home-market equity absent from the USD MOPO",
+                              "grid_bucket": hb})
             tot = sum(l["raw"] for l in lines)
             for l in lines:
                 l["norm"] = l["raw"] * 100 / tot
             largest_remainder(lines)
-            bw = {b: sum(l["w"] for l in lines if l["bucket"] == b) for b in BNAMES}
+            bw = {b: sum(l["w"] for l in lines if l["grid_bucket"] == b) for b in BNAMES}
             unfilled = [b for b in BNAMES if saa[c][p][b] > 0 and usd_b[b] == 0 and saa[REF[0]][REF[1]][b] == 0]
             out[c][p] = {"lines": lines, "buckets": bw, "scale": 100 / tot, "unfilled": unfilled,
                          "ac": {a: ac_sum(bw, a) for a in ASSET_CLASSES}}

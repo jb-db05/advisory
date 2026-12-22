@@ -4,7 +4,8 @@ usage: python3 apply_quanto_sp.py saa_model.json deck_in.pptx deck_out.pptx
 
 * grid slides (EUR, GBP, CHF): 'FX: USD net' and 'FX: hedged (overlay)' rows recomputed with structured products
   counted in the home currency (no USD exposure, no overlay);
-* Investment Ideas slides: share class of 'Structured products' set to 'Quanto <home ccy>';
+* Investment Ideas slides: 'Structured products' shown in a 'Multizone' bucket (multi-region underlyings)
+  with share class 'Quanto <home ccy>';
 * a footnote line on each Investment Ideas slide saying the issue currency can vary.
 Every other text, edit and layout of the deck is kept.
 """
@@ -62,6 +63,9 @@ def main(model_path, src, dst):
                         replace_text(row.cells[1 + 2 * j], v)
                         log.append((i, c, lab, p, old, v))
                 if lab == "Structured products":
+                    if row.cells[1].text.strip() == "US":
+                        replace_text(row.cells[1], "Multizone")
+                        log.append((i, c, "SP bucket", "", "US", "Multizone"))
                     last = row.cells[len(t.columns) - 1]
                     old = last.text
                     replace_text(last, f"Quanto {HOME[c]}")

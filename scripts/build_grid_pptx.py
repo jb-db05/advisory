@@ -106,7 +106,7 @@ def holdings_slide(prs, model, c):
     w = {p: {l["name"]: l["w"] for l in res[p]["lines"]} for p in PROFILES}
     for i, l in enumerate(lines, start=1):
         set_cell(t.cell(i, 0), l["name"], align=PP_ALIGN.LEFT, size=6.5, italic=l["placeholder"])
-        set_cell(t.cell(i, 1), l["bucket"], align=PP_ALIGN.LEFT, size=6.5, fillc=AC_FILL[l["ac"]])
+        set_cell(t.cell(i, 1), "Multizone" if l["type"] in mm.QUANTO_TYPES else l["bucket"], align=PP_ALIGN.LEFT, size=6.5, fillc=AC_FILL[l["ac"]])
         set_cell(t.cell(i, 2), pct(l["ref"]) if l["ref"] else "-", size=6.5, fillc="F2F2F2", color=GREY)
         for j, p in enumerate(PROFILES):
             x = w[p].get(l["name"], 0.0)
@@ -237,9 +237,9 @@ def validate_slide(prs, model):
          "GBP gets a 'UK equity - vehicle to be selected' line at the SAA weight (E3). China and other commodities, "
          "with no USD SAA weight, follow their asset-class ratio (E1)."),
         ("Bucket mapping",
-         "Global thematic funds, JPM Global Select and the 10% structured products are in US equity; Axiom "
-         "Obligataire in Corporate IG. In CHF, mapping JPM Global Select or the structured products to the SAA's "
-         "Global or Structured Products buckets would change the result."),
+         "Global thematic funds and JPM Global Select are in US equity; Axiom Obligataire in Corporate IG. "
+         "The 10% structured products (multizone underlyings, quanto) are sized like US equity and shown in "
+         "the Global equity row."),
         ("Share classes and data",
          "Hedged share classes (EUR, GBP, CHF) must be confirmed line by line; no ISIN is assumed for them. "
          "ISIN 'CH13040563093' has 13 characters; iMGP Japan is listed in JPY but named 'USD Hedged'."),
