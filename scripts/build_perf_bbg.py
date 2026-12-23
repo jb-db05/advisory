@@ -111,7 +111,7 @@ LINE_SEC = {  # MOPO line name -> security id (by portfolio currency where it di
     "JPMorgan Global Select Equity Fund": "JPMGS",
     "Invesco Emerging Markets Equity Fund": "IVZEM",
     "Schroder US Large Cap Fund": "SCHUS",
-    "iMGP Japan Opportunities (USD Hedged)": "IMGPJ",
+    "iMGP Japan Opportunities": "IMGPJ",
     "Polar Biotechnology Fund": "POLAR",
     "Franklin Templeton ClearBridge Value Infrastructure Fund": "CBINF",
     "Decalia AEGIS Defense": "AEGIS",
