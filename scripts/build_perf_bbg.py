@@ -110,7 +110,6 @@ LINE_SEC = {  # MOPO line name -> security id (by portfolio currency where it di
     "THEAM - Quant Equity Eurozone": "GURU",
     "JPMorgan Global Select Equity Fund": "JPMGS",
     "Invesco Emerging Markets Equity Fund": "IVZEM",
-    "UBS Swiss Income Equity Fund": "UBSCH",
     "Schroder US Large Cap Fund": "SCHUS",
     "iMGP Japan Opportunities (USD Hedged)": "IMGPJ",
     "Polar Biotechnology Fund": "POLAR",
@@ -135,6 +134,8 @@ def status(line):
         return "Excluded - illiquid alternative"
     if line["type"] == "SP":
         return "Excluded - structured products"
+    if line["type"] == "DPM":
+        return "Excluded - DPM portfolio (no listed security)"
     if line.get("placeholder") and LINE_SEC.get(line["name"]) is None:
         return "Excluded - vehicle to be selected"
     return "Included"
@@ -378,7 +379,7 @@ def build_excel(model, path):
         hdr = ["Line", "Bucket", "Asset class", "MOPO weight", "Status", "Security ID", "Ccy", "FX hedge h",
                "Included weight", "Rescaled weight", "Prices col", "FX col", "Focus List 3Y", "Months with return"]
         head(ws, 6, hdr)
-        dv = DataValidation(type="list", formula1='"Included,Excluded - illiquid alternative,Excluded - structured products,Excluded - other"')
+        dv = DataValidation(type="list", formula1='"Included,Excluded - illiquid alternative,Excluded - structured products,Excluded - DPM portfolio (no listed security),Excluded - other"')
         ws.add_data_validation(dv)
         ws.cell(5, first_ret - 1, "t").font = F9
         for t in range(1, MONTHS + 2):
