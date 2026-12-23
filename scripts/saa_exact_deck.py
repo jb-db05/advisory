@@ -13,7 +13,10 @@ Workbook: as sync_model_outputs.sync_xlsx (bucket rows, typed subtotals, FX rows
 """
 import copy
 import json
+import os
 import sys
+
+import openpyxl
 
 from pptx import Presentation
 from pptx.enum.text import PP_ALIGN
@@ -45,8 +48,16 @@ def row_of(t, n):
             return k
     return None
 
+SRC = os.environ.get("MOPO_SRC", "SAA")  # SAA or TAA: the grid the weights come from
+STRICT = os.environ.get("MOPO_STRICT") == "1"  # every bucket = the grid (no carve-out for the ADV ideas)
 BN = [b for _, b, _ in BUCKETS]
 NAMES = []
+# Display names asked by the team: hedge funds shown as Alternatives, gold merged into Commodities
+DISPLAY = {"Hedge Funds": "Alternatives", "Gold": "Commodities"}
+
+
+def shown(b):
+    return DISPLAY.get(b, b)
 EMU_IN = 914400
 
 
@@ -55,11 +66,17 @@ def rebuild_grid(s, model, c, log, i):
     x, y, w, h = (old.left / EMU_IN, old.top / EMU_IN, old.width / EMU_IN, old.height / EMU_IN)
     res = model["res"][c]
     rows = []
+    disp = {p: {} for p in PROFILES}
+    for p in PROFILES:
+        for b in BN:
+            disp[p][shown(b)] = disp[p].get(shown(b), 0.0) + res[p]["buckets"][b]
     for ac in ASSET_CLASSES:
         rows.append((ac, True))
         for b in BN:
-            if AC_OF[b] == ac and ac != "CASH" and any(res[p]["buckets"][b] for p in PROFILES):
-                rows.append((b, False))
+            lab = shown(b)
+            if (AC_OF[b] == ac and ac != "CASH" and (lab, False) not in rows
+                    and any(disp[p][lab] for p in PROFILES)):
+                rows.append((lab, False))
     n = 1 + len(rows) + 1 + 2
     cw = (w - 1.45) / len(PROFILES)
     colw = [1.45] + [cw] * len(PROFILES)
@@ -72,7 +89,7 @@ def rebuild_grid(s, model, c, log, i):
         fc = AC_FILL[lab] if isac else None
         set_cell(t.cell(r, 0), lab if isac else "   " + lab, bold=isac, fillc=fc, align=PP_ALIGN.LEFT, size=7)
         for j, p in enumerate(PROFILES):
-            v = res[p]["ac"][lab] if isac else res[p]["buckets"][lab]
+            v = res[p]["ac"][lab] if isac else disp[p][lab]
             set_cell(t.cell(r, 1 + j), pct(v) if v else "-", bold=isac, fillc=fc, size=7, color=INK,
                      align=PP_ALIGN.CENTER)
         r += 1
@@ -92,7 +109,9 @@ def rebuild_grid(s, model, c, log, i):
     old._element.getparent().remove(old._element)
     for sh in s.shapes:
         if sh.has_text_frame and sh.text_frame.text.startswith("MOPO vs SYZ SAA"):
-            replace_text_frame(sh, f"Weights in % of portfolio by profile · ADV MOPO {LABEL[c]} = SYZ SAA {LABEL[c]}")
+            replace_text_frame(sh, (f"Weights in % of portfolio by profile · bucket weights = SYZ {SRC} {LABEL[c]} · a {SRC} "
+                                    "bucket with no ADV line is shared out within its asset class") if STRICT else
+                               f"Weights in % of portfolio by profile · asset-class weights = SYZ {SRC} {LABEL[c]}, adapted to the ADV ideas")
     log.append((i, c, "grid rebuilt", len(rows), "rows"))
 
 
@@ -159,6 +178,10 @@ def sync_ideas(s, model, c, log, i):
     tot = t.rows[len(t.rows) - 1]
     for j, p in enumerate(PROFILES):
         replace_text(tot.cells[3 + j], pct(sum(w[p].values())))
+    for r in list(t.rows)[1:-1]:
+        b = r.cells[1].text.strip()
+        if b in DISPLAY:
+            replace_text(r.cells[1], DISPLAY[b])
     has_sp = any(info[n]["type"] in mm.QUANTO_TYPES for n in names)
     for sh in list(s.shapes):
         if sh.has_text_frame and sh.text_frame.text.startswith("Structured products are issued quanto"):
@@ -186,7 +209,26 @@ def main(model_path, deck_in, deck_out, xl_in, xl_out):
             rebuild_grid(s, model, c, log, i)
     prs.save(deck_out)
     log += [("xlsx",) + x for x in sync_xlsx(model, model_path, xl_in, xl_out)]
+    rename_xlsx(xl_out)
     return log
+
+
+def rename_xlsx(path):
+    """SAA-format rows: 'Hedge Funds' (21) -> 'Alternatives'; 'Gold' (25) + 'Commodities' (26) -> one
+    'Commodities' row (25), row 26 left empty, so the asset-class SUM formulas still hold."""
+    wb = openpyxl.load_workbook(path)
+    for ws in wb:
+        if ws.cell(21, 2).value == "Hedge Funds":
+            ws.cell(21, 2).value = "Alternatives"
+        if ws.cell(25, 2).value == "Gold" and ws.cell(26, 2).value == "Commodities":
+            ws.cell(25, 2).value = "Commodities"
+            for col in range(3, ws.max_column + 1):
+                a, b = ws.cell(25, col).value, ws.cell(26, col).value
+                if isinstance(a, (int, float)) or isinstance(b, (int, float)):
+                    ws.cell(25, col).value = round((a or 0) + (b or 0), 6)
+                    ws.cell(26, col).value = None
+            ws.cell(26, 2).value = None
+    wb.save(path)
 
 
 if __name__ == "__main__":

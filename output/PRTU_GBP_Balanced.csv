@@ -1,25 +1,28 @@
 ISIN / ticker,Name,Class ccy,Weight %,FX in the model
-,GBP cash proxy - to be selected,GBP,2.3,home class
-LU1694789451,DNCA Invest - Alpha Bonds,EUR,18.97,hedged in the model: not applied in PORT
-CH1378948991,Syz USD High Quality Credit 2032,USD,8.62,hedged in the model: not applied in PORT
-LU1876460905,Axiom Lux - Axiom Obligataire,EUR,5.17,hedged in the model: not applied in PORT
-IE00BD5CTV53,BNY Mellon Global Short-Dated HY Bond (USD),USD,1.15,hedged in the model: not applied in PORT
-CH0414256021,Syz Emerging Market Corporate Bond Certificate,USD,2.87,hedged in the model: not applied in PORT
-LU0840158819,Storm Bond Fund (EUR-hedged),EUR,1.15,hedged in the model: not applied in PORT
-IE00BYTQ6H57,Leadenhall CAT Bond Fund (USD),USD,0.57,hedged in the model: not applied in PORT
-IE00BDVPNG13,WisdomTree Artificial Intelligence UCITS ETF,USD,4.02,hedged in the model: not applied in PORT
-LU2967930277,THEAM Nuclear Opportunities,USD,2.87,hedged in the model: not applied in PORT
-LU0234576444,Goldman Sachs US Small Cap CORE Equity,USD,3.45,hedged in the model: not applied in PORT
-LU0075056555,BlackRock World Mining Fund,USD,2.87,hedged in the model: not applied in PORT
-LU1480590048,THEAM Quant Equity Eurozone GURU,EUR,4.6,unhedged
-LU0088300024,JPMorgan Global Select Equity Fund,USD,6.32,hedged in the model: not applied in PORT
-LU2625060020,Invesco Emerging Markets Equity Fund,USD,3.45,unhedged
-CH0017043958,UBS Swiss Income Equity Fund,CHF,1.72,unhedged
-LU0106261372,Schroder US Large Cap Fund,USD,6.9,hedged in the model: not applied in PORT
-LU0204987902,iMGP Japan Opportunities Fund,JPY,2.87,unhedged
-IE00B3XLHR60,Polar Biotechnology Fund,USD,2.3,hedged in the model: not applied in PORT
-IE00BF2K4B19,Franklin Templeton ClearBridge Value Infrastructure,USD,2.3,hedged in the model: not applied in PORT
-LU3269411313,Decalia AEGIS Defense,USD,2.3,hedged in the model: not applied in PORT
-CH1485901073,Scarce Assets AMC,USD,2.87,hedged in the model: not applied in PORT
-CH1137874280,Swiss Positive Fund - Physical Gold,USD,2.3,unhedged
-TUKXG Index,UK equity proxy: FTSE 100 total return,GBP,8.05,home class
+,GBP cash proxy - to be selected,GBP,2.48,home class
+LU1694789451,DNCA Invest - Alpha Bonds,EUR,22.36,hedged in the model: not applied in PORT
+CH1378948991,Syz USD High Quality Credit 2032,USD,10.56,hedged in the model: not applied in PORT
+LU1876460905,Axiom Lux - Axiom Obligataire,EUR,6.21,hedged in the model: not applied in PORT
+IE00BD5CTV53,BNY Mellon Global Short-Dated HY Bond (USD),USD,1.24,hedged in the model: not applied in PORT
+CH0414256021,Syz Emerging Market Corporate Bond Certificate,USD,3.11,hedged in the model: not applied in PORT
+LU0840158819,Storm Bond Fund (EUR-hedged),EUR,1.24,hedged in the model: not applied in PORT
+IE00BYTQ6H57,Leadenhall CAT Bond Fund (USD),USD,1.24,hedged in the model: not applied in PORT
+IE00BDVPNG13,WisdomTree Artificial Intelligence UCITS ETF,USD,3.11,hedged in the model: not applied in PORT
+LU2967930277,THEAM Nuclear Opportunities,USD,1.86,hedged in the model: not applied in PORT
+LU0234576444,Goldman Sachs US Small Cap CORE Equity,USD,2.48,hedged in the model: not applied in PORT
+LU0075056555,BlackRock World Mining Fund,USD,1.86,hedged in the model: not applied in PORT
+LU1480590048,THEAM Quant Equity Eurozone GURU,EUR,3.73,unhedged
+LU0088300024,JPMorgan Global Select Equity Fund,USD,5.59,hedged in the model: not applied in PORT
+LU2625060020,Invesco Emerging Markets Equity Fund,USD,3.11,unhedged
+CH0017043958,UBS Swiss Income Equity Fund,CHF,1.24,unhedged
+LU0106261372,Schroder US Large Cap Fund,USD,5.59,hedged in the model: not applied in PORT
+LU0204987902,iMGP Japan Opportunities Fund,JPY,2.48,unhedged
+IE00B3XLHR60,Polar Biotechnology Fund,USD,1.86,hedged in the model: not applied in PORT
+IE00BF2K4B19,Franklin Templeton ClearBridge Value Infrastructure,USD,1.86,hedged in the model: not applied in PORT
+LU3269411313,Decalia AEGIS Defense,USD,1.86,hedged in the model: not applied in PORT
+XS3315944077,SG Bernstein China Next Winners Certificate,USD,2.48,unhedged
+CH1485901073,Scarce Assets AMC,USD,3.11,hedged in the model: not applied in PORT
+CH1137874280,Swiss Positive Fund - Physical Gold,USD,1.24,unhedged
+GB00B15KXQ89,WisdomTree Copper,USD,0.62,unhedged
+GB00B15KYH63,WisdomTree Agriculture,USD,0.62,unhedged
+TUKXG Index,UK equity proxy: FTSE 100 total return,GBP,6.83,home class

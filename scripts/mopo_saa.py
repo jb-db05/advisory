@@ -107,10 +107,24 @@ def split_bucket(total, refs):
     return [round(x, 6) for x in fl]
 
 
-def build(saa):
-    """ADV MOPO weights = SYZ SAA weights, bucket by bucket, in every currency and profile.
-    Lines of a bucket share its SAA weight pro rata to their USD MOPO weights; a line whose bucket has no
-    SAA weight gets 0; a bucket with SAA weight and no line gets a 'vehicle to be selected' line."""
+def build(saa, ideas_kept=True):
+    """ADV MOPO = SYZ SAA by asset class, adapted to the investment ideas, in every currency and profile.
+
+    With ideas_kept=False (the TAA version), every bucket follows the grid: a held bucket at 0 in the
+    grid gets 0, a grid bucket with no line is shared out pro rata inside its asset class.
+
+    * each asset class gets exactly its SAA weight;
+    * inside it, the 'idea' buckets (held in the MOPO, never used by the SAA USD Balanced: structured
+      products, China, other commodities) keep their share of the asset class in the USD MOPO Balanced;
+    * the rest of the asset class follows the SAA bucket weights, over the buckets that hold a MOPO line
+      (an SAA bucket with no line is shared out pro rata);
+    * lines of a bucket share it pro rata to their USD MOPO weights; weights on the 0.5% grid (largest
+      remainders inside the asset class, a residual below 0.5 on the largest line).
+    """
+    held = {}
+    for l in MOPO_USD:
+        gb = GRID_BUCKET.get(l[2], l[5])
+        held[gb] = held.get(gb, 0.0) + l[4]
     out = {}
     for c in CCYS:
         out[c] = {}
@@ -120,30 +134,50 @@ def build(saa):
             for l in MOPO_USD:
                 gb = GRID_BUCKET.get(l[2], l[5])
                 lines.append({"isin": l[0], "name": l[1], "type": l[2], "listed": l[3], "bucket": gb,
-                              "ac": AC_OF[gb], "ref": l[4], "ratio": None, "how": "SAA bucket weight",
-                              "raw": 0.0, "placeholder": False, "note": l[7], "grid_bucket": gb, "w": 0.0})
-            for b in BNAMES:
-                ls = [l for l in lines if l["bucket"] == b]
-                if s[b] <= 0:
+                              "ac": AC_OF[gb], "ref": l[4], "ratio": None, "how": "", "raw": 0.0,
+                              "placeholder": False, "note": l[7], "grid_bucket": gb, "w": 0.0})
+            hb = HOME_EQUITY[c]
+            if not any(l["bucket"] == hb for l in lines) and s[hb] > 0:
+                lines.append({"isin": "", "name": PLACEHOLDER.get(hb, f"{hb} equity - vehicle to be selected"),
+                              "type": "To select", "listed": HOME[c], "bucket": hb, "ac": AC_OF[hb], "ref": 0.0,
+                              "ratio": None, "how": "home market (E3)", "raw": 0.0, "placeholder": True,
+                              "note": "Home-market equity absent from the USD MOPO", "grid_bucket": hb, "w": 0.0})
+            for a in ASSET_CLASSES:
+                tot = ac_sum(s, a)
+                ls = [l for l in lines if l["ac"] == a]
+                if tot <= 0 or not ls:
                     continue
-                if not ls:
-                    kind = "SP" if b == "Structured Products" else "To select"
-                    listed = "GBP" if b == "UK" else HOME[c]
-                    ln = {"isin": "", "name": PLACEHOLDER.get(b, f"{b} - vehicle to be selected"), "type": kind,
-                          "listed": listed, "bucket": b, "ac": AC_OF[b], "ref": 0.0, "ratio": None,
-                          "how": "SAA bucket with no MOPO line", "raw": 0.0, "placeholder": True,
-                          "note": "SAA bucket with no line in the USD MOPO", "grid_bucket": b, "w": 0.0}
-                    lines.append(ln)
-                    ls = [ln]
-                ws = split_bucket(s[b], [l["ref"] or 1.0 for l in ls])
-                for l, w in zip(ls, ws):
-                    l["w"] = l["raw"] = l["norm"] = w
+                bks = sorted({l["bucket"] for l in ls}, key=BNAMES.index)
+                ref_saa = saa[REF[0]][REF[1]]
+                ideas = [b for b in bks if ref_saa[b] == 0] if ideas_kept else []
+                mopo_ac = sum(held.get(b, 0.0) for b in bks)
+                share = {b: held.get(b, 0.0) / mopo_ac for b in ideas}
+                rest = tot * (1 - sum(share.values()))
+                saa_held = sum(s[b] for b in bks if b not in ideas)
+                target = {b: tot * share[b] for b in ideas}
+                for b in bks:
+                    if b not in ideas:
+                        target[b] = rest * s[b] / saa_held if saa_held else 0.0
+                if not saa_held and ideas:  # no held SAA bucket in this asset class: the ideas take it all
+                    k = sum(target.values())
+                    target = {b: v * tot / k for b, v in target.items()}
+                elif not saa_held:  # strict grid, no held bucket weighted: the held buckets share it pro rata
+                    target = {b: tot * held.get(b, 0.0) / mopo_ac for b in bks}
+                raw = []
+                for l in ls:
+                    inb = [x for x in ls if x["bucket"] == l["bucket"]]
+                    rs = [x["ref"] or 1.0 for x in inb] if not any(x["ref"] for x in inb) else [x["ref"] for x in inb]
+                    raw.append(target[l["bucket"]] * (l["ref"] or (1.0 if not any(x["ref"] for x in inb) else 0.0)) / sum(rs))
+                ws = split_bucket(tot, raw) if any(raw) else [0.0] * len(raw)
+                for l, w, r in zip(ls, ws, raw):
+                    l["w"], l["raw"], l["norm"] = w, r, r
+                    l["how"] = "idea bucket (MOPO share)" if l["bucket"] in ideas else "SAA bucket"
             for l in lines:
                 l["ratio"] = l["w"] / l["ref"] if l["ref"] else None
             bw = {b: sum(l["w"] for l in lines if l["grid_bucket"] == b) for b in BNAMES}
-            assert all(abs(bw[b] - s[b]) < 1e-6 for b in BNAMES), (c, p)
-            out[c][p] = {"lines": lines, "buckets": bw, "scale": 1.0, "unfilled": [],
-                         "ac": {a: ac_sum(bw, a) for a in ASSET_CLASSES}}
+            acw = {a: ac_sum(bw, a) for a in ASSET_CLASSES}
+            assert all(abs(acw[a] - ac_sum(s, a)) < 1e-6 for a in ASSET_CLASSES), (c, p, acw)
+            out[c][p] = {"lines": lines, "buckets": bw, "scale": 1.0, "unfilled": [], "ac": acw}
     return out
 
 
@@ -191,5 +225,5 @@ if __name__ == "__main__":
         print("%-14s" % "scale" + "".join("%9.3f" % res[c][p]["scale"] for p in PROFILES))
         print("unfilled", {p: res[c][p]["unfilled"] for p in PROFILES if res[c][p]["unfilled"]})
     ref = res["USD"]["Balanced"]["lines"]
-    print("\nMOPO = SAA in every bucket: OK")
+    print("\nMOPO = SAA in every asset class: OK")
     json.dump({"saa": saa, "res": res}, open(sys.argv[2], "w"), indent=1)
